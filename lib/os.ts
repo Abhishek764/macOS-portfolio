@@ -9,6 +9,11 @@ export type AppId = DockAppId | DocumentId
 
 export const OPEN_APP_EVENT = "os:open-app"
 export const SET_WALLPAPER_EVENT = "os:set-wallpaper"
+export const SPOTLIGHT_EVENT = "os:spotlight"
+export const NEW_STICKY_EVENT = "os:new-sticky"
+
+export const toggleSpotlight = () => window.dispatchEvent(new Event(SPOTLIGHT_EVENT))
+export const newSticky = () => window.dispatchEvent(new Event(NEW_STICKY_EVENT))
 
 export interface OpenAppDetail {
   id: AppId

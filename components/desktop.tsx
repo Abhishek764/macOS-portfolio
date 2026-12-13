@@ -9,6 +9,8 @@ import Certifications from "@/components/certifications"
 
 import WindowManager from "@/components/desktop/window-manager"
 import FolderIcon from "@/components/desktop/folder-icon"
+import Spotlight from "@/components/desktop/spotlight"
+import StickyNotes from "@/components/desktop/sticky-notes"
 import Dock from "@/components/desktop/dock"
 import WidgetsContainer from "@/components/desktop/widgets-container"
 import ContextMenu from "@/components/desktop/context-menu"
@@ -183,6 +185,9 @@ export default function Desktop() {
           onResize={updateWindowSize}
         />
       </div>
+
+      <StickyNotes />
+      <Spotlight />
 
       {/* macOS style dock */}
       <Dock windows={windows} onOpen={openApp} />
