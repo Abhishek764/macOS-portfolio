@@ -284,7 +284,7 @@ export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }:
           )}
         </div>
 
-        {/* Portalled so the dim layer sits above every window, not just inside the menu bar's stacking context */}
+        {/* Portalled: inside the menu bar its z-index would only count within the bar's stacking context */}
         {brightness < 100 &&
           createPortal(
             <div className="fixed inset-0 z-[9998] pointer-events-none bg-black" style={{ opacity: (100 - brightness) / 100 }} />,

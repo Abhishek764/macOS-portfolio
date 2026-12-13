@@ -8,7 +8,7 @@ import SiteControls from "@/components/site/site-controls"
 const pill = "flex items-center rounded-full bg-neutral-100 p-1 dark:bg-neutral-800/80"
 const icon = "flex h-7 w-7 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-700"
 
-/** Post header: home/back on the left, a font-size stepper and sound/theme controls on the right. */
+/** Post header: home and all-posts links on the left, a font-size stepper and sound/theme controls on the right. */
 export function PostHeader() {
   const [size, setSize] = useState(16)
 

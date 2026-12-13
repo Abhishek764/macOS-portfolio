@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme before first paint; dark is the default. */}
+        {/* Apply the saved theme before first paint; with none saved, follow the OS. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
