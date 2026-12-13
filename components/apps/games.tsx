@@ -41,7 +41,7 @@ const GAMES: { id: GameId; name: string; blurb: string; cover: string; art: Reac
 
 function Cover({ game, className }: { game: (typeof GAMES)[number]; className: string }) {
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: game.cover }} aria-hidden>
+    <div className={`overflow-hidden ${className}`} style={{ background: game.cover }} aria-hidden>
       {game.art}
     </div>
   )
@@ -117,7 +117,7 @@ export default function GamesApp({ arg }: AppProps) {
               {shown.map((g) => (
                 <li key={g.id}>
                   <button onClick={() => setPlaying(g.id)} className={`group block w-full rounded-lg text-left ${ring}`}>
-                    <Cover game={g} className="h-[110px] w-full rounded-lg border border-white/10" />
+                    <Cover game={g} className="relative h-[110px] w-full rounded-lg border border-white/10" />
                     <span className="mt-2 block font-medium">{g.name}</span>
                     <span className="block text-[12px] text-white/50">{g.blurb}</span>
                   </button>
