@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Home, Minus, Plus, Undo2 } from "lucide-react"
 import SiteControls from "@/components/site/site-controls"
@@ -11,7 +10,6 @@ const icon = "flex h-7 w-7 items-center justify-center rounded-full text-neutral
 
 /** Post header: home/back on the left, a font-size stepper and sound/theme controls on the right. */
 export function PostHeader() {
-  const router = useRouter()
   const [size, setSize] = useState(16)
 
   useEffect(() => {
@@ -22,7 +20,7 @@ export function PostHeader() {
     <div className="flex items-center justify-between">
       <div className={pill}>
         <Link href="/" className={icon} aria-label="Home"><Home size={15} className="fill-current" /></Link>
-        <button className={icon} onClick={() => router.back()} aria-label="Go back"><Undo2 size={15} /></button>
+        <Link href="/blogs" className={icon} aria-label="All posts"><Undo2 size={15} /></Link>
       </div>
       <div className="flex items-center gap-2">
         <div className={pill}>
