@@ -17,6 +17,7 @@ export const profile = {
   role: "Full-Stack & DevOps Engineer",
   avatar: "/photos/abhishek.jpg",
   email: "work.abhishek91@gmail.com",
+  siteUrl: "https://abhiyad.vercel.app",
   githubUser: "Abhishek764",
   location: { label: "Patna, India", timeZone: "Asia/Kolkata", lat: 25.5941, lon: 85.1376 },
   socials: {
