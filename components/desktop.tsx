@@ -408,7 +408,11 @@ export default function Desktop() {
       />
 
       {/* Menu bar — translucent overlay floating on the wallpaper */}
-      <MenuBar onToggleWidgets={toggleAllWidgets} areWidgetsVisible={areWidgetsVisible} />
+      <MenuBar
+        appName={windows.find((w) => w.isActive && !w.minimized)?.title ?? "Finder"}
+        onToggleWidgets={toggleAllWidgets}
+        areWidgetsVisible={areWidgetsVisible}
+      />
 
       {/* Desktop area (windows, widgets, icons) — below the menu bar */}
       <div className="absolute inset-x-0 top-[26px] bottom-0 overflow-hidden">

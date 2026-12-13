@@ -1,19 +1,22 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { Wifi, Battery, Search, Sun, Moon } from "lucide-react"
+import { Wifi, Battery, BatteryCharging, Search, Sun, Volume2, VolumeX } from "lucide-react"
 
 interface MenuBarProps {
+  appName: string
   onToggleWidgets: () => void
   areWidgetsVisible: boolean
 }
 
-type ActiveMenu = "apple" | "file" | "edit" | "view" | "widgets" | "help" | "control-center" | null
+type ActiveMenu = "apple" | "file" | "edit" | "view" | "go" | "help" | "control-center" | null
 
-export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarProps) {
+export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }: MenuBarProps) {
   const [currentTime, setCurrentTime] = useState(new Date())
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null)
   const [isDark, setIsDark] = useState(false)
+  const [isMuted, setIsMuted] = useState(true)
+  const [battery, setBattery] = useState<{ level: number; charging: boolean }>({ level: 100, charging: true })
   const menuBarRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -23,6 +26,24 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains("dark"))
+  }, [])
+
+  // Real battery where the browser exposes it (Chromium); a charged laptop otherwise.
+  useEffect(() => {
+    type BatteryManager = EventTarget & { level: number; charging: boolean }
+    const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryManager> }
+    let manager: BatteryManager | null = null
+    const sync = () => manager && setBattery({ level: Math.round(manager.level * 100), charging: manager.charging })
+    nav.getBattery?.().then((m) => {
+      manager = m
+      sync()
+      m.addEventListener("levelchange", sync)
+      m.addEventListener("chargingchange", sync)
+    }).catch(() => {})
+    return () => {
+      manager?.removeEventListener("levelchange", sync)
+      manager?.removeEventListener("chargingchange", sync)
+    }
   }, [])
 
   useEffect(() => {
@@ -94,7 +115,7 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
   return (
     <div
       ref={menuBarRef}
-      className="absolute top-0 inset-x-0 h-[26px] bg-black/25 dark:bg-black/45 backdrop-blur-xl flex items-center justify-between px-4 z-50 shrink-0 select-none"
+      className="absolute top-0 inset-x-0 h-[26px] bg-white/[0.04] backdrop-blur-sm [text-shadow:0_0_6px_rgba(0,0,0,0.25)] flex items-center justify-between px-4 z-50 shrink-0 select-none"
     >
       {/* Left */}
       <div className="flex items-center gap-1">
@@ -121,7 +142,7 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
           )}
         </div>
 
-        <span className="text-[13px] font-semibold text-white ml-3 mr-2 drop-shadow-[0_0_2px_rgba(0,0,0,0.3)]">Portfolio</span>
+        <span className="text-[13px] font-bold text-white ml-2 mr-1 max-w-[260px] truncate">{appName}</span>
 
         <div className="hidden md:flex items-center gap-0.5">
           <div className="relative">
@@ -163,6 +184,17 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
           </div>
 
           <div className="relative">
+            <MenuButton id="go" label="Go" />
+            {activeMenu === "go" && (
+              <Dropdown>
+                <MenuItem label="Home" shortcut="⇧⌘H" onClick={() => { window.location.href = "/" }} />
+                <MenuItem label="Projects" onClick={() => { window.location.href = "/projects" }} />
+                <MenuItem label="Blogs" onClick={() => { window.location.href = "/blogs" }} />
+              </Dropdown>
+            )}
+          </div>
+
+          <div className="relative">
             <MenuButton id="help" label="Help" />
             {activeMenu === "help" && (
               <Dropdown>
@@ -177,13 +209,18 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
 
       {/* Right */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2.5 text-white/95">
-          <span className="hidden sm:flex items-center gap-0.5">
-            <Battery size={17} className="text-white/95" />
-            <span className="text-[12px] tabular-nums text-white/90">100%</span>
+        <div className="flex items-center gap-3.5 text-white">
+          <span className="hidden sm:flex items-center gap-1 text-[12px] tabular-nums">
+            {battery.level}%
+            {battery.charging
+              ? <BatteryCharging size={19} strokeWidth={1.6} className="text-[#30d158]" aria-label="Charging" />
+              : <Battery size={19} strokeWidth={1.6} aria-label="Battery" />}
           </span>
-          <Wifi size={15} className="text-white/95" />
-          <Search size={14} className="text-white/95" />
+          <button className="hover:bg-white/15 rounded p-0.5" onClick={() => setIsMuted((m) => !m)} aria-label="Toggle sound">
+            {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          </button>
+          <Wifi size={15} aria-label="Wi-Fi connected" />
+          <Search size={14} aria-label="Spotlight" />
         </div>
 
         {/* Control Center */}
@@ -243,8 +280,9 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
           )}
         </div>
 
-        <span className="text-[13px] text-white tabular-nums drop-shadow-[0_0_2px_rgba(0,0,0,0.3)]">
-          {formattedDate} {formattedTime}
+        <span className="text-[13px] text-white tabular-nums flex gap-2">
+          <span>{formattedDate}</span>
+          <span>{formattedTime}</span>
         </span>
       </div>
     </div>
