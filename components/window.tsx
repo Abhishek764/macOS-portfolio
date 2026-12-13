@@ -18,7 +18,11 @@ interface WindowProps {
   onFocus: () => void
   onDrag: (position: { x: number; y: number }) => void
   onResize: (size: { width: number; height: number }) => void
+  /** The app draws its own toolbar: no title bar, traffic lights float top-left, `[data-window-drag]` drags. */
+  unified?: boolean
 }
+
+const NO_DRAG = "button, a, input, textarea, select, [role=slider], [data-no-drag]"
 
 type ResizeDirection =
   | "top" | "right" | "bottom" | "left"
@@ -26,7 +30,7 @@ type ResizeDirection =
   | null
 
 export default function Window({
-  id, title, icon, children, isActive, position, size, onClose, onMinimize, onFocus, onDrag, onResize,
+  id, title, icon, children, isActive, position, size, onClose, onMinimize, onFocus, onDrag, onResize, unified = false,
 }: WindowProps) {
   const [isDragging, setIsDragging] = useState(false)
   const [isResizing, setIsResizing] = useState(false)
@@ -154,6 +158,47 @@ export default function Window({
     onFocus(); e.preventDefault()
   }
 
+  const trafficLights = (
+    <div
+      className={`flex items-center gap-[8px] z-10 ${unified ? "absolute left-[18px] top-[18px]" : "mr-3"}`}
+      onMouseEnter={() => setTrafficLightsHovered(true)}
+      onMouseLeave={() => setTrafficLightsHovered(false)}
+    >
+      <button
+        className={`w-[12px] h-[12px] rounded-full flex items-center justify-center transition-[filter] duration-100 ${
+          isActive ? "bg-[#ff5f57] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)]" : "bg-[#ddd] dark:bg-[#555]"
+        } hover:brightness-90`}
+        onClick={(e) => { e.stopPropagation(); handleClose() }}
+        aria-label="Close window"
+      >
+        {trafficLightsHovered && <X size={7} strokeWidth={3} className="text-[#4a0002]" />}
+      </button>
+      <button
+        className={`w-[12px] h-[12px] rounded-full flex items-center justify-center transition-[filter] duration-100 ${
+          isActive ? "bg-[#febc2e] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)]" : "bg-[#ddd] dark:bg-[#555]"
+        } hover:brightness-90`}
+        onClick={(e) => { e.stopPropagation(); handleMinimize() }}
+        aria-label="Minimize window"
+      >
+        {trafficLightsHovered && <Minus size={7} strokeWidth={3} className="text-[#995700]" />}
+      </button>
+      <button
+        className={`w-[12px] h-[12px] rounded-full flex items-center justify-center transition-[filter] duration-100 ${
+          isActive ? "bg-[#28c840] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)]" : "bg-[#ddd] dark:bg-[#555]"
+        } hover:brightness-90`}
+        onClick={(e) => { e.stopPropagation(); toggleMaximize() }}
+        aria-label="Maximize window"
+      >
+        {trafficLightsHovered && <Maximize2 size={6} strokeWidth={3} className="text-[#006500]" />}
+      </button>
+    </div>
+  )
+
+  const handleUnifiedMouseDown = (e: React.MouseEvent) => {
+    const target = e.target as Element
+    if (target.closest("[data-window-drag]") && !target.closest(NO_DRAG)) handleTitleMouseDown(e)
+  }
+
   const handleResizeMouseDown = (e: React.MouseEvent, dir: ResizeDirection) => {
     e.preventDefault(); e.stopPropagation()
     setIsResizing(true); setResizeDirection(dir)
@@ -224,6 +269,7 @@ export default function Window({
       aria-labelledby={`window-title-${id}`}
     >
       {/* Title Bar */}
+      {!unified && (
       <div
         className={`flex items-center px-4 h-[36px] shrink-0 select-none relative ${
           isActive
@@ -234,40 +280,7 @@ export default function Window({
         onMouseDown={handleTitleMouseDown}
         onDoubleClick={toggleMaximize}
       >
-        {/* Traffic Lights */}
-        <div
-          className="flex items-center gap-[8px] mr-3 z-10"
-          onMouseEnter={() => setTrafficLightsHovered(true)}
-          onMouseLeave={() => setTrafficLightsHovered(false)}
-        >
-          <button
-            className={`w-[12px] h-[12px] rounded-full flex items-center justify-center transition-all duration-100 ${
-              isActive ? "bg-[#ff5f57] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)]" : "bg-[#ddd] dark:bg-[#555]"
-            } hover:brightness-90`}
-            onClick={(e) => { e.stopPropagation(); handleClose() }}
-            aria-label="Close window"
-          >
-            {trafficLightsHovered && <X size={7} strokeWidth={3} className="text-[#4a0002]" />}
-          </button>
-          <button
-            className={`w-[12px] h-[12px] rounded-full flex items-center justify-center transition-all duration-100 ${
-              isActive ? "bg-[#febc2e] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)]" : "bg-[#ddd] dark:bg-[#555]"
-            } hover:brightness-90`}
-            onClick={(e) => { e.stopPropagation(); handleMinimize() }}
-            aria-label="Minimize window"
-          >
-            {trafficLightsHovered && <Minus size={7} strokeWidth={3} className="text-[#995700]" />}
-          </button>
-          <button
-            className={`w-[12px] h-[12px] rounded-full flex items-center justify-center transition-all duration-100 ${
-              isActive ? "bg-[#28c840] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)]" : "bg-[#ddd] dark:bg-[#555]"
-            } hover:brightness-90`}
-            onClick={(e) => { e.stopPropagation(); toggleMaximize() }}
-            aria-label="Maximize window"
-          >
-            {trafficLightsHovered && <Maximize2 size={6} strokeWidth={3} className="text-[#006500]" />}
-          </button>
-        </div>
+        {trafficLights}
 
         {/* Window Title */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -284,9 +297,15 @@ export default function Window({
           </div>
         </div>
       </div>
+      )}
 
       {/* Content */}
-      <div className="flex-1 bg-white dark:bg-[#1e1e1e] overflow-hidden flex flex-col relative">
+      <div
+        className="flex-1 bg-white dark:bg-[#1e1e1e] overflow-hidden flex flex-col relative"
+        onMouseDown={unified ? handleUnifiedMouseDown : undefined}
+        onDoubleClick={unified ? (e) => { if ((e.target as Element).closest("[data-window-drag]") && !(e.target as Element).closest(NO_DRAG)) toggleMaximize() } : undefined}
+      >
+        {unified && trafficLights}
         <ErrorBoundary
           fallback={
             <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-red-700 dark:text-red-300 m-4">
