@@ -199,6 +199,9 @@ export default function Dock({
                 }
               }}
               onMouseEnter={() => setHoveredId(item.id)}
+              onFocus={() => setHoveredId(item.id)}
+              onBlur={() => setHoveredId(null)}
+              {...(item.id === "trash" && { tabIndex: -1, "aria-hidden": true })}
               className="dock-icon relative flex flex-col items-center"
               style={{ width: BASE_SIZE, height: BASE_SIZE }}
               aria-label={item.label}
