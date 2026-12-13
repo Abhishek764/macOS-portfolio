@@ -2,11 +2,11 @@
 
 import { useState, useCallback, useEffect } from "react"
 
-export const DEFAULT_WALLPAPER = "/wallpapers/dusk-peak.svg"
-export const DEFAULT_WALLPAPER_TITLE = "Dusk Peak"
+export const DEFAULT_WALLPAPER = "/wallpapers/fuji-dawn.jpg"
+export const DEFAULT_WALLPAPER_TITLE = "Fuji Dawn"
 
 // Earlier versions stored their default in localStorage; treat it as "no choice made".
-const PREVIOUS_DEFAULT = "/wallpapers/sequoia-twilight.jpg"
+const PREVIOUS_DEFAULTS = ["/wallpapers/sequoia-twilight.jpg", "/wallpapers/dusk-peak.svg"]
 
 export function useWallpaper(showNotification: (message: string) => void) {
   const [wallpaper, setWallpaper] = useState<string>(DEFAULT_WALLPAPER)
@@ -15,7 +15,7 @@ export function useWallpaper(showNotification: (message: string) => void) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("wallpaper")
-      if (saved && saved !== PREVIOUS_DEFAULT) {
+      if (saved && !PREVIOUS_DEFAULTS.includes(saved)) {
         setWallpaper(saved)
         setWallpaperTitle(localStorage.getItem("wallpaperTitle") || "Custom")
       }

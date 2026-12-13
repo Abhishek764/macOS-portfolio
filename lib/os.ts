@@ -32,6 +32,8 @@ export interface Wallpaper {
 }
 
 export const WALLPAPERS: Wallpaper[] = [
+  { id: "fuji-dawn", title: "Fuji Dawn", src: "/wallpapers/fuji-dawn.jpg" },
+  { id: "fuji-clouds", title: "Fuji Clouds", src: "/wallpapers/fuji-clouds.jpg" },
   { id: "dusk-peak", title: "Dusk Peak", src: "/wallpapers/dusk-peak.svg" },
   { id: "sequoia-twilight", title: "Sequoia Twilight", src: "/wallpapers/sequoia-twilight.jpg" },
   { id: "classic", title: "Classic", src: "/wallpapers/default-wallpaper.jpg" },
