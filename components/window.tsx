@@ -117,18 +117,35 @@ export default function Window({
     document.body.style.cursor = ""
   }, [])
 
+  // Coalesce pointer moves to one position/size update per animation frame.
+  useEffect(() => {
+    if (!isDragging && !isResizing) return
+    let frame: number | null = null
+    let latest: MouseEvent | null = null
+    const onMove = (e: MouseEvent) => {
+      latest = e
+      if (frame === null) frame = requestAnimationFrame(() => {
+        frame = null
+        if (latest) handleMouseMove(latest)
+      })
+    }
+    document.addEventListener("mousemove", onMove)
+    return () => {
+      document.removeEventListener("mousemove", onMove)
+      if (frame !== null) cancelAnimationFrame(frame)
+    }
+  }, [isDragging, isResizing, handleMouseMove])
+
   useEffect(() => {
     if (isDragging || isResizing) {
-      document.addEventListener("mousemove", handleMouseMove)
       document.addEventListener("mouseup", handleMouseUp)
       document.body.style.cursor = isDragging ? "grabbing" : getCursorStyle(resizeDirection)
     }
     return () => {
-      document.removeEventListener("mousemove", handleMouseMove)
       document.removeEventListener("mouseup", handleMouseUp)
       document.body.style.cursor = ""
     }
-  }, [isDragging, isResizing, handleMouseMove, handleMouseUp, resizeDirection])
+  }, [isDragging, isResizing, handleMouseUp, resizeDirection])
 
   const handleTitleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0 || isMaximized) return
