@@ -2,12 +2,15 @@ import type React from "react"
 import type { Metadata } from "next"
 import "./globals.css"
 import Providers from "./providers"
+import { profile } from "@/lib/portfolio"
 
 const THEME_SCRIPT = `try{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")!=="light")}catch(e){}`
 
 export const metadata: Metadata = {
-  title: "abhi.dev",
-  description: "Developer portfolio with macOS-style interface",
+  metadataBase: new URL(profile.siteUrl),
+  title: { default: `${profile.name} · ${profile.role}`, template: `%s · ${profile.name}` },
+  description: `Portfolio of ${profile.name}, ${profile.role}. Projects, writing, and a macOS-style desktop at /os.`,
+  alternates: { types: { "application/rss+xml": "/rss.xml" } },
   icons: {
     icon: "/icons/jin.jpg",
   },
