@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { Wifi, Battery, BatteryCharging, Bluetooth, Moon, Radio, Search, Sun, Volume2, VolumeX } from "lucide-react"
+import NotificationCenter from "@/components/desktop/notification-center"
+import { newSticky, openApp, toggleSpotlight } from "@/lib/os"
 
 interface MenuBarProps {
   appName: string
@@ -10,7 +12,7 @@ interface MenuBarProps {
   areWidgetsVisible: boolean
 }
 
-type ActiveMenu = "apple" | "file" | "edit" | "view" | "go" | "help" | "control-center" | null
+type ActiveMenu = "apple" | "file" | "edit" | "view" | "go" | "help" | "control-center" | "notifications" | null
 
 export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }: MenuBarProps) {
   const [currentTime, setCurrentTime] = useState(new Date())
@@ -133,11 +135,9 @@ export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }:
           />
           {activeMenu === "apple" && (
             <Dropdown>
-              <MenuItem label="About This Mac" shortcut="" onClick={() => {}} />
+              <MenuItem label="About This Mac" onClick={() => openApp("settings", "about")} />
               <Separator />
-              <MenuItem label="System Preferences…" shortcut="⌘," onClick={() => {}} />
-              <Separator />
-              <MenuItem label="Force Quit…" shortcut="⌘⌥⎋" onClick={() => {}} />
+              <MenuItem label="System Settings…" onClick={() => openApp("settings")} />
               <Separator />
               <MenuItem label="Restart…" onClick={() => window.location.reload()} />
             </Dropdown>
@@ -151,10 +151,10 @@ export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }:
             <MenuButton id="file" label="File" />
             {activeMenu === "file" && (
               <Dropdown>
-                <MenuItem label="New Window" shortcut="⌘N" onClick={() => {}} />
-                <MenuItem label="Open…" shortcut="⌘O" disabled />
+                <MenuItem label="New Finder Window" onClick={() => openApp("finder")} />
+                <MenuItem label="New Sticky Note" onClick={newSticky} />
                 <Separator />
-                <MenuItem label="Close Window" shortcut="⌘W" onClick={() => {}} />
+                <MenuItem label="Spotlight Search" shortcut="⌃Space" onClick={toggleSpotlight} />
               </Dropdown>
             )}
           </div>
@@ -222,7 +222,9 @@ export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }:
             {volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
           <Wifi size={15} aria-label="Wi-Fi connected" />
-          <Search size={14} aria-label="Spotlight" />
+          <button className="hover:bg-white/15 rounded p-0.5" onClick={toggleSpotlight} aria-label="Spotlight Search">
+            <Search size={14} />
+          </button>
         </div>
 
         {/* Control Center */}
@@ -291,10 +293,16 @@ export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }:
             document.body,
           )}
 
-        <span className="text-[13px] text-white tabular-nums flex gap-2">
+        <button
+          className={`text-[13px] text-white tabular-nums flex gap-2 rounded px-1.5 py-0.5 transition-colors ${activeMenu === "notifications" ? "bg-white/25" : "hover:bg-white/15"}`}
+          onClick={() => setActiveMenu(activeMenu === "notifications" ? null : "notifications")}
+          aria-label="Notification Center"
+          aria-expanded={activeMenu === "notifications"}
+        >
           <span>{formattedDate}</span>
           <span>{formattedTime}</span>
-        </span>
+        </button>
+        {activeMenu === "notifications" && <NotificationCenter onClose={() => setActiveMenu(null)} />}
       </div>
     </div>
   )
