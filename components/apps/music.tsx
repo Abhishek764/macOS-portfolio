@@ -10,9 +10,21 @@ type View = "home" | "radio" | "recent" | "artists" | "albums" | "songs" | "play
 
 const SONGS_KEY = "os:music:songs"
 const INTRO_KEY = "os:music:intro"
-const SEED: Song[] = [{ id: "jfKfPfyJRdk", title: "lofi hip hop radio", artist: "Lofi Girl" }]
+// Each seed was checked to allow embedded playback (YouTube error 150 means the owner blocks embedding).
+const SEED: Song[] = [
+  { id: "4xDzrJKXOOY", title: "synthwave radio", artist: "Lofi Girl" },
+  { id: "K4DyBUG242c", title: "On & On (feat. Daniel Levi)", artist: "Cartoon, Jéja" },
+  { id: "J2X5mJ3HDYE", title: "Invincible", artist: "DEAF KEV" },
+  { id: "jK2aIUmmdP4", title: "My Heart", artist: "Different Heaven & EH!DE" },
+]
 
 const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+
+// Live streams have no hqdefault frame; YouTube answers with a 120px placeholder instead of a 404.
+const fallBackToLiveThumb = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const img = e.currentTarget
+  if (img.naturalWidth <= 120 && !img.src.includes("_live")) img.src = img.src.replace("hqdefault.jpg", "hqdefault_live.jpg")
+}
 
 function parseYouTubeId(input: string): string | null {
   const s = input.trim()
@@ -144,7 +156,7 @@ export default function MusicApp({ arg }: AppProps) {
             setPlaying(e.data === st.PLAYING)
             if (e.data === st.ENDED) nextRef.current(1)
           },
-          onError: () => setError(true),
+          onError: () => { if (pendingRef.current) setError(true) },
         },
       })
     }).catch(() => setError(true))
@@ -244,7 +256,7 @@ export default function MusicApp({ arg }: AppProps) {
     <button type="button" onClick={() => play(s.id)} aria-label={`Play ${s.title} by ${s.artist}`} className={`group min-w-0 rounded-lg text-left ${ring}`}>
       <div className="relative aspect-square overflow-hidden rounded-lg bg-white/5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={thumb(s.id)} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <img src={thumb(s.id)} onLoad={fallBackToLiveThumb} alt="" className="h-full w-full object-cover" loading="lazy" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
           <PlayCircle className="h-10 w-10 text-white" aria-hidden />
         </span>
@@ -262,7 +274,7 @@ export default function MusicApp({ arg }: AppProps) {
       className={`flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left ${ring} ${i % 2 ? "" : "bg-white/[0.03]"} ${s.id === currentId ? "text-[#fa2d48]" : "text-neutral-200 hover:bg-white/10"}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={thumb(s.id)} alt="" className="h-9 w-9 rounded object-cover" loading="lazy" />
+      <img src={thumb(s.id)} onLoad={fallBackToLiveThumb} alt="" className="h-9 w-9 rounded object-cover" loading="lazy" />
       <span className="min-w-0 flex-1 truncate text-[13px]">{s.title}</span>
       <span className="w-1/3 truncate text-xs text-neutral-500">{s.artist}</span>
     </button>
@@ -335,7 +347,7 @@ export default function MusicApp({ arg }: AppProps) {
             <button type="button" aria-label="Next" onClick={() => step(1)} className={`rounded p-1.5 text-neutral-300 hover:text-white ${ring}`}><SkipForward className="h-4 w-4 fill-current" aria-hidden /></button>
           </div>
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            {current && /* eslint-disable-next-line @next/next/no-img-element */ <img src={thumb(current.id)} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />}
+            {current && /* eslint-disable-next-line @next/next/no-img-element */ <img src={thumb(current.id)} onLoad={fallBackToLiveThumb} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />}
             <div className="min-w-0 flex-1">
               <div className="truncate text-xs text-neutral-100">{error ? "Playback unavailable" : current?.title ?? "Not playing"}</div>
               <div className="truncate text-[11px] text-neutral-500">{error ? "Check your connection or the video's embed settings" : current?.artist ?? "Pick a song"}</div>
