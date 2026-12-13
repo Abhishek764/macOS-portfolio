@@ -1,16 +1,8 @@
 "use client"
 
 import { Folder, Layers3, Sparkles, TerminalSquare, Globe2 } from "lucide-react"
-import ProjectCard, { type Project } from "./project-card"
-
-const projects: Project[] = [
-  { title: "macOS Portfolio", summary: "A tactile macOS desktop simulator that turns a developer portfolio into an interactive product experience.", stack: ["Next.js", "React", "TypeScript", "Tailwind"], impact: "Premium interactive portfolio with draggable windows, Dock physics, and app-like navigation.", liveUrl: "https://abhiyad.vercel.app/", githubUrl: "https://github.com/Abhishek764", featured: true },
-  { title: "AI Music Generation SaaS", summary: "Cloud-native SaaS generating original music from text prompts by orchestrating three generative AI models.", stack: ["Next.js", "FastAPI", "AWS", "Modal", "BetterAuth"], impact: "Cut wait time by 40% under peak load with a serverless GPU pipeline and async jobs.", githubUrl: "https://github.com/Abhishek764/ACE-step-music-gen", featured: true },
-  { title: "AskMedi: RAG Medical Agent", summary: "Source-grounded medical recommendation agent built over a structured corpus with retrieval and reasoning.", stack: ["Python", "LangChain", "OpenAI", "Pinecone", "Flask"], impact: "35% higher accuracy than a keyword-search baseline with sub-2-second latency.", githubUrl: "https://github.com/Abhishek764/AskMedi" },
-  { title: "Retail Microservices Platform", summary: "Production-pattern AWS EKS platform provisioned end-to-end with Terraform and GitOps bootstrapping.", stack: ["Terraform", "AWS EKS", "Kubernetes", "Helm", "ArgoCD"], impact: "One Terraform apply creates a self-syncing, self-healing deployment of five microservices.", githubUrl: "https://github.com/Abhishek764/Retail-Microservices-Platform" },
-  { title: "Starbucks DevSecOps Pipeline", summary: "Security-gated Jenkins delivery pipeline with static analysis, vulnerability scanning, and observability.", stack: ["Jenkins", "Docker", "EKS", "SonarQube", "Trivy"], impact: "Every deployment is gated before promotion and instrumented with Prometheus/Grafana.", githubUrl: "https://github.com/Abhishek764/starbucks-website-deployment" },
-  { title: "Blogging Website", summary: "Full-stack blogging platform with authentication, rich text editing, comments, likes, and integration coverage.", stack: ["Node.js", "Express", "React", "MongoDB", "JWT"], impact: "Validated end-to-end across 50 onboarded test users with Jest integration tests.", liveUrl: "https://blogging-website-frontend-git-main-abhishek764s-projects.vercel.app/", githubUrl: "https://github.com/Abhishek764/blogging-website-backend" },
-]
+import ProjectCard from "./project-card"
+import { projects } from "@/lib/portfolio"
 
 const categories = [
   { label: "All Projects", icon: Folder },
@@ -42,7 +34,7 @@ export default function ProjectsContent() {
             <p className="mt-2 max-w-xl text-[13px] leading-5 text-gray-500 dark:text-gray-400">Systems, products, and platforms built with an obsession for useful details.</p>
           </div>
           <div className="hidden items-center gap-2 rounded-full border border-black/[0.08] bg-white/70 px-3 py-1.5 text-[11px] font-medium text-gray-500 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-gray-300 sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)]" /> 6 shipped builds
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)]" /> {projects.length} shipped builds
           </div>
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
