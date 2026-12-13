@@ -44,6 +44,26 @@ function getMagnifiedSize(distance: number): number {
   return BASE_SIZE + (MAX_SIZE - BASE_SIZE) * factor
 }
 
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 64 64" className="w-full h-full" role="img" aria-label="Trash (empty)">
+      <defs>
+        <linearGradient id="trash-body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#c9ccd3" />
+          <stop offset="0.5" stopColor="#eef0f4" />
+          <stop offset="1" stopColor="#b9bdc6" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="12" rx="22" ry="4" fill="#8e939c" />
+      <path d="M10 12 L15 58 Q16 61 20 61 L44 61 Q48 61 49 58 L54 12 Z" fill="url(#trash-body)" opacity="0.9" />
+      <ellipse cx="32" cy="12" rx="22" ry="4" fill="none" stroke="#7b808a" strokeWidth="1.2" />
+      {[20, 26, 32, 38, 44].map((x) => (
+        <line key={x} x1={x} y1="18" x2={x + (x - 32) * 0.08} y2="56" stroke="#9aa0aa" strokeWidth="1.4" opacity="0.7" />
+      ))}
+    </svg>
+  )
+}
+
 export default function Dock({
   windows, openAboutWindow, openProjectsWindow, openResumeWindow, openContactWindow,
   openGalleryWindow, openCertificationsWindow, openTerminalWindow, openWallpaperSettingsWindow,
@@ -93,6 +113,8 @@ export default function Dock({
     "separator",
     { id: "terminal", label: "Terminal", windowId: "terminal", onClick: openTerminalWindow, icon: <IconImg src="/icons/terminal.png" alt="Terminal" /> },
     { id: "settings", label: "System Preferences", windowId: "wallpaper-settings", onClick: openWallpaperSettingsWindow, icon: <IconImg src="/icons/settings.png" alt="Settings" /> },
+    "separator",
+    { id: "trash", label: "Trash", onClick: () => {}, icon: <TrashIcon /> },
   ]
 
   let iconIndex = 0
@@ -110,7 +132,7 @@ export default function Dock({
        */}
       <div
         ref={dockRef}
-        className="relative flex items-end gap-[4px] pt-[6px] pb-[11px] px-[9px] bg-white/15 dark:bg-white/10 backdrop-blur-2xl rounded-[20px] border border-white/25 dark:border-white/18 dock-glass pointer-events-auto"
+        className="relative flex items-end gap-[4px] pt-[6px] pb-[11px] px-[9px] bg-[rgba(46,36,92,0.32)] backdrop-blur-2xl rounded-[22px] border border-white/20 dock-glass pointer-events-auto"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
