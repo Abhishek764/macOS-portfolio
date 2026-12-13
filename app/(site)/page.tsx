@@ -5,8 +5,11 @@ import ContributionGraph from "@/components/site/contribution-graph"
 import ProjectTile from "@/components/site/project-tile"
 import ViewAll from "@/components/site/view-all"
 import { projects } from "@/lib/portfolio"
+import BlogTile from "@/components/site/blog-tile"
+import { getPosts } from "@/lib/blogs"
 
 export default function Home() {
+  const posts = getPosts().slice(0, 2)
   return (
     <>
       <NavPill />
@@ -26,6 +29,15 @@ export default function Home() {
         </div>
         <ViewAll href="/projects" />
       </section>
+      {posts.length > 0 && (
+        <section className="mt-16">
+          <h2 className="text-2xl">Blogs</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            {posts.map((p) => <BlogTile key={p.slug} post={p} />)}
+          </div>
+          <ViewAll href="/blogs" />
+        </section>
+      )}
     </>
   )
 }
