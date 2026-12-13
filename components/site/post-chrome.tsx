@@ -6,7 +6,7 @@ import { Home, Minus, Plus, Undo2 } from "lucide-react"
 import SiteControls from "@/components/site/site-controls"
 
 const pill = "flex items-center rounded-full bg-neutral-100 p-1 dark:bg-neutral-800/80"
-const icon = "flex h-7 w-7 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-700"
+const icon = "flex h-7 w-7 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-700 active:scale-90 disabled:pointer-events-none disabled:opacity-35"
 
 /** Post header: home and all-posts links on the left, a font-size stepper and sound/theme controls on the right. */
 export function PostHeader() {
@@ -24,9 +24,9 @@ export function PostHeader() {
       </div>
       <div className="flex items-center gap-2">
         <div className={pill}>
-          <button className={icon} onClick={() => setSize((s) => Math.max(14, s - 1))} aria-label="Smaller text"><Minus size={13} /></button>
+          <button className={icon} disabled={size <= 14} onClick={() => setSize((s) => Math.max(14, s - 1))} aria-label="Smaller text"><Minus size={13} /></button>
           <span className="w-7 text-center text-[11px] tabular-nums">{size}</span>
-          <button className={icon} onClick={() => setSize((s) => Math.min(22, s + 1))} aria-label="Larger text"><Plus size={13} /></button>
+          <button className={icon} disabled={size >= 22} onClick={() => setSize((s) => Math.min(22, s + 1))} aria-label="Larger text"><Plus size={13} /></button>
         </div>
         <SiteControls />
       </div>
@@ -53,7 +53,7 @@ export function TableOfContents({ items }: { items: { id: string; text: string; 
   if (items.length === 0) return null
   return (
     <nav aria-label="Contents" className="fixed top-40 right-6 hidden w-60 xl:block">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide">Contents</p>
+      <p className="mb-3 text-[13px] font-semibold">Contents</p>
       <ul className="space-y-2 text-[13px]">
         {items.map((i) => (
           <li key={i.id} style={{ paddingLeft: (i.depth - 2) * 16 }}>
