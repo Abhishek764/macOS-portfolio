@@ -4,7 +4,7 @@ import "./globals.css"
 import Providers from "./providers"
 import { profile } from "@/lib/portfolio"
 
-const THEME_SCRIPT = `try{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")!=="light")}catch(e){}`
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",t?t!=="light":!matchMedia("(prefers-color-scheme: light)").matches)}catch(e){}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
