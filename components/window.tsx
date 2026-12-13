@@ -193,7 +193,7 @@ export default function Window({
   return (
     <div
       ref={windowRef}
-      className={`absolute rounded-[10px] overflow-hidden flex flex-col ring-1 ${
+      className={`absolute rounded-[12px] overflow-hidden flex flex-col ring-1 ${
         isActive ? "macos-window-shadow z-10 ring-black/20 dark:ring-white/10" : "macos-window-shadow-inactive z-0 ring-black/10 dark:ring-white/5"
       } ${isClosing ? "window-closing" : ""} ${isMinimizing ? "window-minimizing" : ""} ${isOpening ? "window-opening" : ""}`}
       style={{
@@ -208,7 +208,7 @@ export default function Window({
     >
       {/* Title Bar */}
       <div
-        className={`flex items-center px-3 h-[28px] shrink-0 select-none relative ${
+        className={`flex items-center px-4 h-[36px] shrink-0 select-none relative ${
           isActive
             ? "bg-[#e8e6e8]/95 dark:bg-[#3a3a3c]/95 border-b border-black/10 dark:border-white/8"
             : "bg-[#f6f6f6]/90 dark:bg-[#2a2a2c]/90 border-b border-black/5 dark:border-white/5"
