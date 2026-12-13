@@ -2,38 +2,28 @@
 
 import { useState, useCallback, useEffect } from "react"
 
-export function useWallpaper(showNotification: (message: string) => void) {
-  const [wallpaper, setWallpaper] = useState<string | null>(null)
-  const [wallpaperTitle, setWallpaperTitle] = useState<string | null>(null)
+export const DEFAULT_WALLPAPER = "/wallpapers/dusk-peak.svg"
+export const DEFAULT_WALLPAPER_TITLE = "Dusk Peak"
 
-  // Load wallpaper from localStorage on mount
+// Earlier versions stored their default in localStorage; treat it as "no choice made".
+const PREVIOUS_DEFAULT = "/wallpapers/sequoia-twilight.jpg"
+
+export function useWallpaper(showNotification: (message: string) => void) {
+  const [wallpaper, setWallpaper] = useState<string>(DEFAULT_WALLPAPER)
+  const [wallpaperTitle, setWallpaperTitle] = useState<string>(DEFAULT_WALLPAPER_TITLE)
+
   useEffect(() => {
     try {
-      // Set default wallpaper path
-      const defaultWallpaper = "/wallpapers/sequoia-twilight.jpg"
-      const defaultWallpaperTitle = "Sequoia Twilight"
-
-      // Load wallpaper from local storage or use default
-      const savedWallpaper = localStorage.getItem("wallpaper") || defaultWallpaper
-      const savedWallpaperTitle = localStorage.getItem("wallpaperTitle") || defaultWallpaperTitle
-
-      // Always set wallpaper, either from localStorage or default
-      setWallpaper(savedWallpaper)
-      setWallpaperTitle(savedWallpaperTitle)
-
-      // Save default wallpaper to localStorage if not already set
-      if (!localStorage.getItem("wallpaper")) {
-        localStorage.setItem("wallpaper", defaultWallpaper)
-        localStorage.setItem("wallpaperTitle", defaultWallpaperTitle)
+      const saved = localStorage.getItem("wallpaper")
+      if (saved && saved !== PREVIOUS_DEFAULT) {
+        setWallpaper(saved)
+        setWallpaperTitle(localStorage.getItem("wallpaperTitle") || "Custom")
       }
     } catch (error) {
       console.error("Error loading wallpaper:", error)
     }
   }, [])
 
-  /**
-   * Sets the desktop wallpaper and saves it to localStorage
-   */
   const handleSetWallpaper = useCallback(
     (imageUrl: string) => {
       try {
@@ -48,22 +38,12 @@ export function useWallpaper(showNotification: (message: string) => void) {
     [showNotification],
   )
 
-  /**
-   * Resets the wallpaper to default and updates localStorage
-   */
   const resetWallpaper = useCallback(() => {
     try {
-      // Set default wallpaper instead of null
-      const defaultWallpaper = "/wallpapers/sequoia-twilight.jpg"
-      const defaultWallpaperTitle = "Sequoia Twilight"
-
-      setWallpaper(defaultWallpaper)
-      setWallpaperTitle(defaultWallpaperTitle)
-
-      // Update localStorage with default wallpaper
-      localStorage.setItem("wallpaper", defaultWallpaper)
-      localStorage.setItem("wallpaperTitle", defaultWallpaperTitle)
-
+      setWallpaper(DEFAULT_WALLPAPER)
+      setWallpaperTitle(DEFAULT_WALLPAPER_TITLE)
+      localStorage.removeItem("wallpaper")
+      localStorage.removeItem("wallpaperTitle")
       showNotification("Wallpaper reset to default")
     } catch (error) {
       console.error("Failed to reset wallpaper:", error)

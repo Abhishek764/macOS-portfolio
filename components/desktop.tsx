@@ -401,7 +401,7 @@ export default function Desktop() {
       <div
         className="absolute inset-0"
         style={{
-          backgroundImage: wallpaper ? `url(${wallpaper})` : "url(/wallpapers/sequoia-twilight.jpg)",
+          backgroundImage: `url(${wallpaper})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}

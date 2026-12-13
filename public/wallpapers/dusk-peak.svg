@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 1800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3b4c9"/>
+      <stop offset="0.35" stop-color="#e79ab6"/>
+      <stop offset="0.6" stop-color="#b783b8"/>
+      <stop offset="1" stop-color="#5e5aa8"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a77bb0"/>
+      <stop offset="0.6" stop-color="#8a6aac"/>
+      <stop offset="1" stop-color="#7266ad"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe4ef"/>
+      <stop offset="0.55" stop-color="#e6b4d0"/>
+      <stop offset="1" stop-color="#b98cbc"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d79bc2" stop-opacity="0"/>
+      <stop offset="0.4" stop-color="#9d86c4" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#5d5fae"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="softer" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+  </defs>
+
+  <rect width="2880" height="1800" fill="url(#sky)"/>
+  <ellipse cx="1440" cy="380" rx="900" ry="260" fill="#ffd3e2" opacity="0.45" filter="url(#softer)"/>
+
+  <path d="M0 1010 C 500 960 900 760 1250 420 C 1330 340 1370 320 1420 318 C 1480 318 1520 340 1600 420 C 1960 760 2380 960 2880 1010 L 2880 1800 L 0 1800 Z" fill="url(#peak)"/>
+  <path d="M1250 420 C 1330 340 1370 320 1420 318 C 1480 318 1520 340 1600 420 C 1680 500 1730 560 1780 630 L 1770 610 L 1745 700 L 1705 600 L 1670 690 L 1640 580 L 1600 720 L 1570 570 L 1530 690 L 1500 560 L 1460 740 L 1430 560 L 1395 700 L 1360 570 L 1320 720 L 1290 580 L 1250 690 L 1215 600 L 1170 700 L 1140 620 L 1110 660 C 1160 580 1200 500 1250 420 Z" opacity="0.8" fill="url(#snow)"/>
+
+  <ellipse cx="600" cy="1060" rx="900" ry="90" fill="#e8a9c9" opacity="0.6" filter="url(#soft)"/>
+  <ellipse cx="2300" cy="1040" rx="900" ry="80" fill="#e8a9c9" opacity="0.55" filter="url(#soft)"/>
+  <ellipse cx="1440" cy="1180" rx="1600" ry="140" fill="#c79bd0" opacity="0.7" filter="url(#soft)"/>
+  <rect y="1000" width="2880" height="800" fill="url(#haze)"/>
+  <ellipse cx="900" cy="1420" rx="1100" ry="120" fill="#8f86c8" opacity="0.6" filter="url(#soft)"/>
+  <ellipse cx="2200" cy="1500" rx="1000" ry="110" fill="#8f86c8" opacity="0.5" filter="url(#soft)"/>
+</svg>
