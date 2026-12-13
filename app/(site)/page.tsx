@@ -8,6 +8,7 @@ import { projects } from "@/lib/portfolio"
 import BlogTile from "@/components/site/blog-tile"
 import { getPosts } from "@/lib/blogs"
 import TechStack from "@/components/site/tech-stack"
+import Contact from "@/components/site/contact"
 
 export default function Home() {
   const posts = getPosts().slice(0, 2)
@@ -40,6 +41,7 @@ export default function Home() {
         </section>
       )}
       <TechStack />
+      <Contact />
     </>
   )
 }
