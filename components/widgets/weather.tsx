@@ -19,7 +19,7 @@ const CONDITIONS: { max: number; label: string; day: LucideIcon; night: LucideIc
   { max: 86, label: "Snow Showers", day: CloudSnow, night: CloudSnow },
   { max: 99, label: "Thunderstorm", day: CloudLightning, night: CloudLightning },
 ]
-const condition = (code: number) => CONDITIONS.find((c) => code <= c.max) ?? CONDITIONS[2]
+export const condition = (code: number) => CONDITIONS.find((c) => code <= c.max) ?? CONDITIONS[2]
 
 const numbers = (v: unknown): number[] | null => (Array.isArray(v) && v.every((n) => typeof n === "number") ? v : null)
 
@@ -46,7 +46,7 @@ function parseForecast(json: unknown): Forecast | null {
   return { temp, code, isDay: isDay === 1, high: highs[0], low: lows[0], hours }
 }
 
-export default function WeatherWidget({ onClose }: { onClose: () => void }) {
+export function useForecast() {
   const [forecast, setForecast] = useState<Forecast | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -67,6 +67,12 @@ export default function WeatherWidget({ onClose }: { onClose: () => void }) {
     const interval = setInterval(load, 30 * 60_000)
     return () => { controller.abort(); clearInterval(interval) }
   }, [])
+
+  return { forecast, failed }
+}
+
+export default function WeatherWidget({ onClose }: { onClose: () => void }) {
+  const { forecast, failed } = useForecast()
 
   const now = forecast ? condition(forecast.code) : null
   const NowIcon = now && forecast ? (forecast.isDay ? now.day : now.night) : Sun
