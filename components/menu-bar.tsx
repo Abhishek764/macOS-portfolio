@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import { Wifi, Battery, BatteryCharging, Bluetooth, Moon, Radio, Search, Sun, Volume2, VolumeX } from "lucide-react"
 
 interface MenuBarProps {
@@ -283,9 +284,12 @@ export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }:
           )}
         </div>
 
-        {brightness < 100 && (
-          <div className="fixed inset-0 z-[9998] pointer-events-none bg-black" style={{ opacity: (100 - brightness) / 100 }} />
-        )}
+        {/* Portalled so the dim layer sits above every window, not just inside the menu bar's stacking context */}
+        {brightness < 100 &&
+          createPortal(
+            <div className="fixed inset-0 z-[9998] pointer-events-none bg-black" style={{ opacity: (100 - brightness) / 100 }} />,
+            document.body,
+          )}
 
         <span className="text-[13px] text-white tabular-nums flex gap-2">
           <span>{formattedDate}</span>
