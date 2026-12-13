@@ -10,6 +10,9 @@ const config: Config = {
   ],
   theme: {
   	extend: {
+  		transitionTimingFunction: {
+  			spring: "cubic-bezier(0.22, 1, 0.36, 1)",
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',

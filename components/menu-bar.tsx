@@ -1,19 +1,24 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { Wifi, Battery, Search, Sun, Moon } from "lucide-react"
+import { createPortal } from "react-dom"
+import { Wifi, Battery, BatteryCharging, Bluetooth, Moon, Radio, Search, Sun, Volume2, VolumeX } from "lucide-react"
 
 interface MenuBarProps {
+  appName: string
   onToggleWidgets: () => void
   areWidgetsVisible: boolean
 }
 
-type ActiveMenu = "apple" | "file" | "edit" | "view" | "widgets" | "help" | "control-center" | null
+type ActiveMenu = "apple" | "file" | "edit" | "view" | "go" | "help" | "control-center" | null
 
-export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarProps) {
+export default function MenuBar({ appName, onToggleWidgets, areWidgetsVisible }: MenuBarProps) {
   const [currentTime, setCurrentTime] = useState(new Date())
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null)
   const [isDark, setIsDark] = useState(false)
+  const [volume, setVolume] = useState(0)
+  const [brightness, setBrightness] = useState(100)
+  const [battery, setBattery] = useState<{ level: number; charging: boolean }>({ level: 100, charging: true })
   const menuBarRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -23,6 +28,24 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains("dark"))
+  }, [])
+
+  // Real battery where the browser exposes it (Chromium); a charged laptop otherwise.
+  useEffect(() => {
+    type BatteryManager = EventTarget & { level: number; charging: boolean }
+    const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryManager> }
+    let manager: BatteryManager | null = null
+    const sync = () => manager && setBattery({ level: Math.round(manager.level * 100), charging: manager.charging })
+    nav.getBattery?.().then((m) => {
+      manager = m
+      sync()
+      m.addEventListener("levelchange", sync)
+      m.addEventListener("chargingchange", sync)
+    }).catch(() => {})
+    return () => {
+      manager?.removeEventListener("levelchange", sync)
+      manager?.removeEventListener("chargingchange", sync)
+    }
   }, [])
 
   useEffect(() => {
@@ -94,7 +117,7 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
   return (
     <div
       ref={menuBarRef}
-      className="absolute top-0 inset-x-0 h-[26px] bg-black/25 dark:bg-black/45 backdrop-blur-xl flex items-center justify-between px-4 z-50 shrink-0 select-none"
+      className="absolute top-0 inset-x-0 h-[26px] bg-white/[0.04] [text-shadow:0_0_6px_rgba(0,0,0,0.25)] flex items-center justify-between px-4 z-50 shrink-0 select-none"
     >
       {/* Left */}
       <div className="flex items-center gap-1">
@@ -121,7 +144,7 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
           )}
         </div>
 
-        <span className="text-[13px] font-semibold text-white ml-3 mr-2 drop-shadow-[0_0_2px_rgba(0,0,0,0.3)]">Portfolio</span>
+        <span className="text-[13px] font-bold text-white ml-2 mr-1 max-w-[260px] truncate">{appName}</span>
 
         <div className="hidden md:flex items-center gap-0.5">
           <div className="relative">
@@ -163,6 +186,17 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
           </div>
 
           <div className="relative">
+            <MenuButton id="go" label="Go" />
+            {activeMenu === "go" && (
+              <Dropdown>
+                <MenuItem label="Home" shortcut="⇧⌘H" onClick={() => { window.location.href = "/" }} />
+                <MenuItem label="Projects" onClick={() => { window.location.href = "/projects" }} />
+                <MenuItem label="Blogs" onClick={() => { window.location.href = "/blogs" }} />
+              </Dropdown>
+            )}
+          </div>
+
+          <div className="relative">
             <MenuButton id="help" label="Help" />
             {activeMenu === "help" && (
               <Dropdown>
@@ -177,13 +211,18 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
 
       {/* Right */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2.5 text-white/95">
-          <span className="hidden sm:flex items-center gap-0.5">
-            <Battery size={17} className="text-white/95" />
-            <span className="text-[12px] tabular-nums text-white/90">100%</span>
+        <div className="flex items-center gap-3.5 text-white">
+          <span className="hidden sm:flex items-center gap-1 text-[12px] tabular-nums">
+            {battery.level}%
+            {battery.charging
+              ? <BatteryCharging size={19} strokeWidth={1.6} className="text-[#30d158]" aria-label="Charging" />
+              : <Battery size={19} strokeWidth={1.6} aria-label="Battery" />}
           </span>
-          <Wifi size={15} className="text-white/95" />
-          <Search size={14} className="text-white/95" />
+          <button className="hover:bg-white/15 rounded p-0.5" onClick={() => setVolume((v) => (v === 0 ? 50 : 0))} aria-label="Toggle sound">
+            {volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          </button>
+          <Wifi size={15} aria-label="Wi-Fi connected" />
+          <Search size={14} aria-label="Spotlight" />
         </div>
 
         {/* Control Center */}
@@ -195,56 +234,66 @@ export default function MenuBar({ onToggleWidgets, areWidgetsVisible }: MenuBarP
             onClick={() => setActiveMenu(activeMenu === "control-center" ? null : "control-center")}
             aria-label="Control Center"
           >
-            {/* Two-pill Control Center glyph */}
-            <div className="flex items-center gap-[2.5px]">
-              <div className="w-[8px] h-[13px] rounded-full bg-white/95 flex items-start justify-center pt-[2px]">
-                <div className="w-[4px] h-[4px] rounded-full bg-black/70" />
-              </div>
-              <div className="w-[8px] h-[13px] rounded-full bg-white/60 flex items-end justify-center pb-[2px]">
-                <div className="w-[4px] h-[4px] rounded-full bg-black/50" />
-              </div>
-            </div>
+            <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-white">
+              <rect x="1" y="1" width="14" height="5" rx="2.5" />
+              <circle cx="12.5" cy="3.5" r="1.3" fill="currentColor" stroke="none" />
+              <rect x="1" y="8" width="14" height="5" rx="2.5" />
+              <circle cx="3.5" cy="10.5" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
           </button>
           {activeMenu === "control-center" && (
-            <div className="absolute top-[25px] right-0 dropdown-enter z-50">
-              <div className="bg-white/85 dark:bg-[#2a2a2c]/90 backdrop-blur-2xl border border-black/15 dark:border-white/15 rounded-xl shadow-xl w-[280px] p-3">
-                <div className="grid grid-cols-2 gap-2 mb-3">
-                  <button className="flex items-center gap-2 p-2.5 bg-blue-500 rounded-lg text-white text-[12px] font-medium">
-                    <Wifi size={14} /> Wi-Fi
-                  </button>
-                  <button className="flex items-center gap-2 p-2.5 bg-gray-100 dark:bg-white/10 rounded-lg text-gray-700 dark:text-gray-300 text-[12px] font-medium">
-                    <Battery size={14} /> 100%
+            <div className="absolute top-[25px] -right-[130px] dropdown-enter z-50 [text-shadow:none]">
+              <div className="widget-glass !rounded-2xl !bg-[rgba(96,56,84,0.6)] w-[300px] p-2.5 space-y-2.5 text-white">
+                <div className="grid grid-cols-[1fr_92px] gap-2.5">
+                  <div className="rounded-xl bg-white/10 p-2.5 space-y-2.5">
+                    {[
+                      { icon: <Wifi size={14} />, label: "Wi-Fi", sub: "Home" },
+                      { icon: <Bluetooth size={14} />, label: "Bluetooth", sub: "On" },
+                      { icon: <Radio size={14} />, label: "AirDrop", sub: "Contacts Only" },
+                    ].map((t) => (
+                      <div key={t.label} className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[#0a84ff] flex items-center justify-center">{t.icon}</span>
+                        <span className="leading-tight">
+                          <span className="block text-[12px] font-semibold">{t.label}</span>
+                          <span className="block text-[10px] text-white/65">{t.sub}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={toggleTheme}
+                    className="rounded-xl bg-white/10 hover:bg-white/15 flex flex-col items-center justify-center gap-2 transition-colors"
+                    aria-label={isDark ? "Switch to light appearance" : "Switch to dark appearance"}
+                  >
+                    <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                      {isDark ? <Moon size={15} /> : <Sun size={15} />}
+                    </span>
+                    <span className="text-[11px] text-white/80">{isDark ? "Dark" : "Light"}</span>
                   </button>
                 </div>
-
-                <div className="border-t border-black/8 dark:border-white/10 pt-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[12px] font-medium text-gray-700 dark:text-gray-300">Dark Mode</span>
-                    <button
-                      onClick={toggleTheme}
-                      className={`macos-toggle ${isDark ? "active" : ""}`}
-                    >
-                      <div className="toggle-knob" />
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-gray-700 dark:text-gray-300">Display</span>
-                    <div className="flex items-center gap-1">
-                      <Sun size={12} className="text-gray-400" />
-                      <div className="w-20 h-[4px] bg-gray-200 dark:bg-white/15 rounded-full overflow-hidden">
-                        <div className="h-full bg-white dark:bg-white/60 rounded-full" style={{ width: "70%" }} />
-                      </div>
-                      <Sun size={14} className="text-gray-600 dark:text-gray-300" />
-                    </div>
-                  </div>
+                <div className="rounded-xl bg-white/10 p-2.5">
+                  <p className="text-[12px] font-semibold mb-1.5">Display</p>
+                  <input type="range" min={40} max={100} value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} className="cc-slider" aria-label="Display brightness" />
+                </div>
+                <div className="rounded-xl bg-white/10 p-2.5">
+                  <p className="text-[12px] font-semibold mb-1.5">Sound</p>
+                  <input type="range" min={0} max={100} value={volume} onChange={(e) => setVolume(Number(e.target.value))} className="cc-slider" aria-label="Volume" />
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        <span className="text-[13px] text-white tabular-nums drop-shadow-[0_0_2px_rgba(0,0,0,0.3)]">
-          {formattedDate} {formattedTime}
+        {/* Portalled: inside the menu bar its z-index would only count within the bar's stacking context */}
+        {brightness < 100 &&
+          createPortal(
+            <div className="fixed inset-0 z-[9998] pointer-events-none bg-black" style={{ opacity: (100 - brightness) / 100 }} />,
+            document.body,
+          )}
+
+        <span className="text-[13px] text-white tabular-nums flex gap-2">
+          <span>{formattedDate}</span>
+          <span>{formattedTime}</span>
         </span>
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, useCallback, useMemo } from "react"
+import { useState, useRef, useCallback, useEffect, useMemo } from "react"
 import { Linkedin } from "lucide-react"
 
 interface DockProps {
@@ -44,27 +44,88 @@ function getMagnifiedSize(distance: number): number {
   return BASE_SIZE + (MAX_SIZE - BASE_SIZE) * factor
 }
 
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 64 64" className="w-full h-full" role="img" aria-label="Trash (empty)">
+      <defs>
+        <linearGradient id="trash-body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#c9ccd3" />
+          <stop offset="0.5" stopColor="#eef0f4" />
+          <stop offset="1" stopColor="#b9bdc6" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="12" rx="22" ry="4" fill="#8e939c" />
+      <path d="M10 12 L15 58 Q16 61 20 61 L44 61 Q48 61 49 58 L54 12 Z" fill="url(#trash-body)" opacity="0.9" />
+      <ellipse cx="32" cy="12" rx="22" ry="4" fill="none" stroke="#7b808a" strokeWidth="1.2" />
+      {[20, 26, 32, 38, 44].map((x) => (
+        <line key={x} x1={x} y1="18" x2={x + (x - 32) * 0.08} y2="56" stroke="#9aa0aa" strokeWidth="1.4" opacity="0.7" />
+      ))}
+    </svg>
+  )
+}
+
 export default function Dock({
   windows, openAboutWindow, openProjectsWindow, openResumeWindow, openContactWindow,
   openGalleryWindow, openCertificationsWindow, openTerminalWindow, openWallpaperSettingsWindow,
   openLinkedInProfile, openGitHubProfile, openLeetCodeProfile, onDockWindowClick,
 }: DockProps) {
-  const [mouseX, setMouseX] = useState<number | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const iconRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const sizes = useRef<number[]>([])
+  const mouseX = useRef<number | null>(null)
+  const frame = useRef<number | null>(null)
+
+  // Spring each icon toward its magnified size on animation frames, writing
+  // straight to the DOM so pointer moves never re-render the Dock.
+  const tick = useCallback(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let moving = false
+    iconRefs.current.forEach((el, i) => {
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const target = mouseX.current === null || reduceMotion
+        ? BASE_SIZE
+        : getMagnifiedSize(Math.abs(mouseX.current - (rect.left + rect.width / 2)))
+      const current = sizes.current[i] ?? BASE_SIZE
+      const next = Math.abs(target - current) < 0.3 ? target : current + (target - current) * 0.22
+      if (next !== target) moving = true
+      sizes.current[i] = next
+      el.style.width = `${next}px`
+      el.style.height = `${next}px`
+    })
+    frame.current = moving || mouseX.current !== null ? requestAnimationFrame(tick) : null
+  }, [])
+
+  const startLoop = useCallback(() => {
+    if (frame.current === null) frame.current = requestAnimationFrame(tick)
+  }, [tick])
+
+  useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current) }, [])
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    setMouseX(e.clientX)
-  }, [])
+    mouseX.current = e.clientX
+    startLoop()
+  }, [startLoop])
 
   const handleMouseLeave = useCallback(() => {
-    setMouseX(null)
-  }, [])
+    mouseX.current = null
+    setHoveredId(null)
+    startLoop()
+  }, [startLoop])
 
   const animateBounce = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    const btn = e.currentTarget
-    btn.classList.add("dock-bounce")
-    setTimeout(() => btn?.classList.remove("dock-bounce"), 600)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    e.currentTarget.firstElementChild?.nextElementSibling?.animate(
+      [
+        { transform: "translateY(0)", easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+        { transform: "translateY(-22px)", easing: "cubic-bezier(0.5, 0, 0.8, 0.4)" },
+        { transform: "translateY(0)", easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+        { transform: "translateY(-8px)", easing: "cubic-bezier(0.5, 0, 0.8, 0.4)" },
+        { transform: "translateY(0)" },
+      ],
+      { duration: 700, composite: "replace" },
+    )
   }, [])
 
   const IconImg = useMemo(() => {
@@ -93,6 +154,8 @@ export default function Dock({
     "separator",
     { id: "terminal", label: "Terminal", windowId: "terminal", onClick: openTerminalWindow, icon: <IconImg src="/icons/terminal.png" alt="Terminal" /> },
     { id: "settings", label: "System Preferences", windowId: "wallpaper-settings", onClick: openWallpaperSettingsWindow, icon: <IconImg src="/icons/settings.png" alt="Settings" /> },
+    "separator",
+    { id: "trash", label: "Trash", onClick: () => {}, icon: <TrashIcon /> },
   ]
 
   let iconIndex = 0
@@ -110,7 +173,7 @@ export default function Dock({
        */}
       <div
         ref={dockRef}
-        className="relative flex items-end gap-[4px] pt-[6px] pb-[11px] px-[9px] bg-white/15 dark:bg-white/10 backdrop-blur-2xl rounded-[20px] border border-white/25 dark:border-white/18 dock-glass pointer-events-auto"
+        className="relative flex items-end gap-[4px] h-[69px] pb-[11px] px-[9px] bg-[rgba(46,36,92,0.32)] backdrop-blur-2xl rounded-[22px] border border-white/20 dock-glass pointer-events-auto"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
@@ -120,18 +183,8 @@ export default function Dock({
           }
 
           const idx = iconIndex++
-
-          // Calculate magnified size + hover state for this icon
-          const iconEl = iconRefs.current[idx]
-          const center = iconEl ? iconEl.getBoundingClientRect().left + iconEl.getBoundingClientRect().width / 2 : null
-          let size = BASE_SIZE
-          if (mouseX !== null && center !== null) {
-            size = getMagnifiedSize(Math.abs(mouseX - center))
-          }
-
           const isRunning = item.windowId && windows.some((w) => w.id === item.windowId)
-          // Tooltip only on the icon actually under the cursor, like macOS
-          const showTooltip = mouseX !== null && center !== null && Math.abs(mouseX - center) < BASE_SIZE / 2
+          const showTooltip = hoveredId === item.id
 
           return (
             <button
@@ -145,39 +198,27 @@ export default function Dock({
                   item.onClick()
                 }
               }}
+              onMouseEnter={() => setHoveredId(item.id)}
+              onFocus={() => setHoveredId(item.id)}
+              onBlur={() => setHoveredId(null)}
+              {...(item.id === "trash" && { tabIndex: -1, "aria-hidden": true })}
               className="dock-icon relative flex flex-col items-center"
-              title={item.label}
-              style={{
-                width: `${size}px`,
-                height: `${size}px`,
-                /*
-                 * CSS transition gives us the smooth spring-like feel.
-                 * A fast ease-out on width/height is simpler and more
-                 * performant than JS spring loops, and visually identical
-                 * to macOS at these durations.
-                 */
-                transition: 'width 0.2s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
+              style={{ width: BASE_SIZE, height: BASE_SIZE }}
               aria-label={item.label}
             >
               {/* Tooltip */}
               <span
-                className="absolute left-1/2 -translate-x-1/2 px-2.5 py-1 bg-[#1a1a1a]/85 text-white text-[12px] font-medium rounded-md pointer-events-none whitespace-nowrap backdrop-blur-sm shadow-lg z-50"
+                className="absolute left-1/2 bottom-[calc(100%+10px)] px-2.5 py-1 bg-[#1a1a1a]/85 text-white text-[12px] font-medium rounded-md pointer-events-none whitespace-nowrap backdrop-blur-sm shadow-lg z-50 transition-[opacity,transform] duration-150 ease-out"
                 style={{
-                  bottom: `${size + 8}px`,
                   opacity: showTooltip ? 1 : 0,
-                  transform: `translateX(-50%) translateY(${showTooltip ? 0 : 6}px)`,
-                  transition: 'opacity 0.12s ease, transform 0.12s ease',
+                  transform: `translateX(-50%) translateY(${showTooltip ? 0 : 4}px)`,
                 }}
               >
                 {item.label}
               </span>
 
               {/* Icon */}
-              <div
-                className="overflow-hidden shadow-sm"
-                style={{ width: '100%', height: '100%', borderRadius: "22.5%" }}
-              >
+              <div className="overflow-hidden shadow-sm w-full h-full" style={{ borderRadius: "22.5%" }}>
                 {item.icon}
               </div>
 

@@ -2,15 +2,7 @@
 
 import { ArrowUpRight, Github, ExternalLink } from "lucide-react"
 
-export interface Project {
-  title: string
-  summary: string
-  stack: string[]
-  impact: string
-  liveUrl?: string
-  githubUrl?: string
-  featured?: boolean
-}
+import type { Project } from "@/lib/portfolio"
 
 interface ProjectCardProps {
   project: Project

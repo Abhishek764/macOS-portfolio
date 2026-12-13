@@ -28,3 +28,6 @@ next-env.d.ts
 
 # local git worktrees
 /.worktrees/
+
+# local screenshots
+/shots/
