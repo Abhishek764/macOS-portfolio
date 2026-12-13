@@ -7,6 +7,7 @@ import ViewAll from "@/components/site/view-all"
 import { projects } from "@/lib/portfolio"
 import BlogTile from "@/components/site/blog-tile"
 import { getPosts } from "@/lib/blogs"
+import TechStack from "@/components/site/tech-stack"
 
 export default function Home() {
   const posts = getPosts().slice(0, 2)
@@ -38,6 +39,7 @@ export default function Home() {
           <ViewAll href="/blogs" />
         </section>
       )}
+      <TechStack />
     </>
   )
 }
