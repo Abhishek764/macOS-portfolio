@@ -210,7 +210,7 @@ export default function Window({
   return (
     <div
       ref={windowRef}
-      className={`absolute rounded-[12px] overflow-hidden flex flex-col ring-1 ${
+      className={`absolute rounded-[12px] overflow-hidden flex flex-col outline-none ring-1 ${
         isActive ? "macos-window-shadow z-10 ring-black/20 dark:ring-white/10" : "macos-window-shadow-inactive z-0 ring-black/10 dark:ring-white/5"
       } ${isClosing ? "window-closing" : ""} ${isMinimizing ? "window-minimizing" : ""} ${isOpening ? "window-opening" : ""}`}
       style={{
