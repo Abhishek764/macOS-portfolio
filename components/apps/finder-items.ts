@@ -53,6 +53,8 @@ const appItem = (id: AppId, name: string, kind: string, icon: ItemIcon): FinderI
 
 const aboutMe = appItem("about", "About Me.txt", "Plain Text Document", { type: "file", ext: "TXT" })
 
+const featuredUrls = new Set(projects.flatMap((p) => (p.featured && p.githubUrl ? [p.githubUrl.toLowerCase()] : [])))
+
 function featuredItems(): FinderItem[] {
   return projects
     .filter((p) => p.featured)
@@ -76,7 +78,7 @@ export function folderItems(folder: FolderName): FinderItem[] {
     case "Projects":
       return allRepos.map(repoItem)
     case "Recents":
-      return [...featuredItems(), ...byRecent.slice(0, 6).map(repoItem), aboutMe]
+      return [...featuredItems(), ...byRecent.filter((r) => !featuredUrls.has(r.url.toLowerCase())).slice(0, 6).map(repoItem), aboutMe]
     case "Documents":
       return [
         aboutMe,
