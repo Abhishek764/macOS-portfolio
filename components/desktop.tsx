@@ -6,9 +6,10 @@ import Terminal from "@/components/terminal"
 import PhotoGallery from "@/components/photo-gallery"
 import Certifications from "@/components/certifications"
 import SystemPreferences from "@/components/system-preferences"
-import { User, Folder, HardDrive, Sparkles, Phone, Mail, Linkedin, Github } from "lucide-react"
+import { User, Code2, FileText, Sparkles, Phone, Mail, Linkedin, Github } from "lucide-react"
 
 import WindowManager from "@/components/desktop/window-manager"
+import FolderIcon from "@/components/desktop/folder-icon"
 import Dock from "@/components/desktop/dock"
 import WidgetsContainer from "@/components/desktop/widgets-container"
 import ContextMenu from "@/components/desktop/context-menu"
@@ -417,34 +418,27 @@ export default function Desktop() {
       {/* Desktop area (windows, widgets, icons) — below the menu bar */}
       <div className="absolute inset-x-0 top-[26px] bottom-0 overflow-hidden">
         {/* Desktop icons */}
-        <div className="absolute top-3 right-3 z-[5] flex flex-col items-center gap-5 select-none pointer-events-none">
-          <button
-            data-desktop-icon
-            className={`pointer-events-auto flex flex-col items-center gap-1 p-1 rounded-md ${selectedIcon === "macintosh-hd" ? "bg-blue-500/40" : ""}`}
-            onClick={() => setSelectedIcon("macintosh-hd")}
-            onDoubleClick={openAboutWindow}
-          >
-            <HardDrive size={42} strokeWidth={1.2} className="text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]" />
-            <span className="text-[11px] text-white font-medium px-1 rounded desktop-icon-label">Macintosh HD</span>
-          </button>
-          <button
-            data-desktop-icon
-            className={`pointer-events-auto flex flex-col items-center gap-1 p-1 rounded-md ${selectedIcon === "projects-folder" ? "bg-blue-500/40" : ""}`}
-            onClick={() => setSelectedIcon("projects-folder")}
-            onDoubleClick={openProjectsWindow}
-          >
-            <Folder size={42} strokeWidth={1.2} fill="#63b3f7" className="text-[#3d8fd1] drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]" />
-            <span className="text-[11px] text-white font-medium px-1 rounded desktop-icon-label">Projects</span>
-          </button>
-          <button
-            data-desktop-icon
-            className={`pointer-events-auto flex flex-col items-center gap-1 p-1 rounded-md ${selectedIcon === "resume-pdf" ? "bg-blue-500/40" : ""}`}
-            onClick={() => setSelectedIcon("resume-pdf")}
-            onDoubleClick={openResumeWindow}
-          >
-            <img src="/icons/documents.png" alt="Resume.pdf" className="w-[42px] h-[42px] object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]" draggable={false} />
-            <span className="text-[11px] text-white font-medium px-1 rounded desktop-icon-label">Resume.pdf</span>
-          </button>
+        <div className="absolute top-4 right-3 z-[5] flex flex-col items-center gap-4 select-none pointer-events-none">
+          {[
+            { id: "about", label: "About Me", glyph: User, open: openAboutWindow },
+            { id: "projects", label: "Projects", glyph: Code2, open: openProjectsWindow },
+            { id: "resume", label: "Resume", glyph: FileText, open: openResumeWindow },
+          ].map((icon) => (
+            <button
+              key={icon.id}
+              data-desktop-icon
+              className="pointer-events-auto flex flex-col items-center gap-1 p-1 w-[84px]"
+              onClick={() => setSelectedIcon(icon.id)}
+              onDoubleClick={icon.open}
+            >
+              <span className={`rounded-md p-1 ${selectedIcon === icon.id ? "bg-black/20" : ""}`}>
+                <FolderIcon glyph={icon.glyph} />
+              </span>
+              <span className={`text-[12px] text-white font-medium px-1.5 rounded desktop-icon-label ${selectedIcon === icon.id ? "bg-[#0a64d8]" : ""}`}>
+                {icon.label}
+              </span>
+            </button>
+          ))}
         </div>
 
         {/* Widgets */}
