@@ -25,7 +25,7 @@ export default function ResumeContent({ onNotify }: { onNotify: (message: string
       <div className="flex gap-1 mb-5 p-0.5 bg-gray-100 dark:bg-gray-800 rounded-lg w-fit">
         <button
           onClick={() => setActiveTab("fullstack")}
-          className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${activeTab === "fullstack"
+          className={`px-4 py-1.5 rounded-md text-xs font-medium transition-[background-color,color,box-shadow] ${activeTab === "fullstack"
             ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
             : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
             }`}
@@ -34,7 +34,7 @@ export default function ResumeContent({ onNotify }: { onNotify: (message: string
         </button>
         <button
           onClick={() => setActiveTab("devops")}
-          className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${activeTab === "devops"
+          className={`px-4 py-1.5 rounded-md text-xs font-medium transition-[background-color,color,box-shadow] ${activeTab === "devops"
             ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
             : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
             }`}

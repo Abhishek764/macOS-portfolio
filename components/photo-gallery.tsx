@@ -245,7 +245,7 @@ export default function PhotoGallery({ onSetWallpaper }: PhotoGalleryProps) {
               <div className="flex-1 relative bg-black/5 dark:bg-black/30 flex items-center justify-center overflow-hidden min-h-0">
                 {/* Previous button */}
                 <button
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-black/70 text-gray-800 dark:text-white shadow-lg transition-all opacity-70 hover:opacity-100"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-black/70 text-gray-800 dark:text-white shadow-lg transition-[background-color,opacity] opacity-70 hover:opacity-100"
                   onClick={handlePrevious}
                 >
                   <ChevronLeft size={20} />
@@ -261,7 +261,7 @@ export default function PhotoGallery({ onSetWallpaper }: PhotoGalleryProps) {
 
                 {/* Next button */}
                 <button
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-black/70 text-gray-800 dark:text-white shadow-lg transition-all opacity-70 hover:opacity-100"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-black/70 text-gray-800 dark:text-white shadow-lg transition-[background-color,opacity] opacity-70 hover:opacity-100"
                   onClick={handleNext}
                 >
                   <ChevronRight size={20} />
@@ -305,7 +305,7 @@ export default function PhotoGallery({ onSetWallpaper }: PhotoGalleryProps) {
                 {filteredImages.map((image) => (
                   <div
                     key={image.id}
-                    className="group relative bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
+                    className="group relative bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden cursor-pointer hover:ring-2 hover:ring-blue-500 transition-shadow"
                     onClick={() => setSelectedImage(image)}
                   >
                     <div className="aspect-square relative">
