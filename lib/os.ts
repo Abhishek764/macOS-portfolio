@@ -1,7 +1,14 @@
-/** Apps the desktop can open. Each one renders in a single window whose id is the app id. */
-export type AppId = "finder" | "safari" | "terminal" | "settings" | "textedit" | "calendar" | "music" | "games"
+/** Apps with their own window component, in Dock order. */
+export const DOCK_APPS = ["finder", "safari", "terminal", "settings", "textedit", "calendar", "music", "games"] as const
+export type DockAppId = (typeof DOCK_APPS)[number]
+
+/** Portfolio documents that open in the desktop's existing windows. */
+export type DocumentId = "about" | "resume" | "contact" | "photos" | "certifications"
+
+export type AppId = DockAppId | DocumentId
 
 export const OPEN_APP_EVENT = "os:open-app"
+export const SET_WALLPAPER_EVENT = "os:set-wallpaper"
 
 export interface OpenAppDetail {
   id: AppId
@@ -16,4 +23,29 @@ export function openApp(id: AppId, arg?: string) {
 
 export interface AppProps {
   arg?: string
+}
+
+export interface Wallpaper {
+  id: string
+  title: string
+  src: string
+}
+
+export const WALLPAPERS: Wallpaper[] = [
+  { id: "dusk-peak", title: "Dusk Peak", src: "/wallpapers/dusk-peak.svg" },
+  { id: "sequoia-twilight", title: "Sequoia Twilight", src: "/wallpapers/sequoia-twilight.jpg" },
+  { id: "classic", title: "Classic", src: "/wallpapers/default-wallpaper.jpg" },
+]
+
+export function setWallpaper(wallpaper: Wallpaper) {
+  window.dispatchEvent(new CustomEvent<Wallpaper>(SET_WALLPAPER_EVENT, { detail: wallpaper }))
+}
+
+/** The wallpaper src the desktop currently shows, as last saved. */
+export function currentWallpaperSrc(): string | null {
+  try {
+    return localStorage.getItem("wallpaper")
+  } catch {
+    return null
+  }
 }
