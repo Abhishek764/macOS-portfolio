@@ -359,3 +359,15 @@ button, a {
 .settings-row:last-child {
   border-bottom: none;
 }
+
+/* ═══════════════════════════════════════════
+   DESKTOP WIDGETS – tinted glass
+   ═══════════════════════════════════════════ */
+.widget-glass {
+  border-radius: 22px;
+  background: rgba(96, 56, 84, 0.34);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 24px rgba(40, 20, 60, 0.25), inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+  color: white;
+}
