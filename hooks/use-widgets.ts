@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react"
 
-export type WidgetId = "clock" | "calendar"
+export type WidgetId = "clock" | "calendar" | "weather"
 
 export interface WidgetData {
   id: WidgetId
@@ -15,6 +15,7 @@ const STORAGE_KEY = "widgets-v4"
 const DEFAULT_WIDGETS: WidgetData[] = [
   { id: "clock", visible: true, position: { x: 24, y: 22 } },
   { id: "calendar", visible: true, position: { x: 190, y: 22 } },
+  { id: "weather", visible: true, position: { x: 24, y: 188 } },
 ]
 
 const isWidgetId = (id: unknown): id is WidgetId => DEFAULT_WIDGETS.some((w) => w.id === id)

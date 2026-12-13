@@ -3,11 +3,13 @@
 import type React from "react"
 import ClockWidget from "@/components/widgets/clock"
 import CalendarWidget from "@/components/widgets/calendar"
+import WeatherWidget from "@/components/widgets/weather"
 import type { WidgetData, WidgetId } from "@/hooks/use-widgets"
 
 const WIDGETS: Record<WidgetId, React.ComponentType<{ onClose: () => void }>> = {
   clock: ClockWidget,
   calendar: CalendarWidget,
+  weather: WeatherWidget,
 }
 
 interface WidgetsContainerProps {
