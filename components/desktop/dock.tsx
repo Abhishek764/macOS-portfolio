@@ -1,29 +1,19 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, useCallback, useEffect, useMemo } from "react"
-import { Linkedin } from "lucide-react"
+import { useState, useRef, useCallback, useEffect } from "react"
+import AppIcon from "@/components/apps/app-icons"
+import { APPS } from "@/components/apps/registry"
+import { DOCK_APPS, type DockAppId } from "@/lib/os"
 
 interface DockProps {
   windows: Array<{ id: string }>
-  openAboutWindow: () => void
-  openProjectsWindow: () => void
-  openResumeWindow: () => void
-  openContactWindow: () => void
-  openGalleryWindow: () => void
-  openCertificationsWindow: () => void
-  openTerminalWindow: () => void
-  openWallpaperSettingsWindow: () => void
-  openLinkedInProfile: () => void
-  openGitHubProfile: () => void
-  openLeetCodeProfile: () => void
-  onDockWindowClick: (windowId: string, openFn: () => void) => void
+  onOpen: (id: DockAppId) => void
 }
 
 interface DockItem {
   id: string
   label: string
-  windowId?: string
   onClick: () => void
   icon: React.ReactNode
 }
@@ -64,11 +54,7 @@ function TrashIcon() {
   )
 }
 
-export default function Dock({
-  windows, openAboutWindow, openProjectsWindow, openResumeWindow, openContactWindow,
-  openGalleryWindow, openCertificationsWindow, openTerminalWindow, openWallpaperSettingsWindow,
-  openLinkedInProfile, openGitHubProfile, openLeetCodeProfile, onDockWindowClick,
-}: DockProps) {
+export default function Dock({ windows, onOpen }: DockProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const iconRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -128,32 +114,8 @@ export default function Dock({
     )
   }, [])
 
-  const IconImg = useMemo(() => {
-    const Img = ({ src, alt }: { src: string; alt: string }) => (
-      <img src={src} alt={alt} className="w-full h-full object-cover" style={{ borderRadius: "22.5%" }} draggable={false} />
-    )
-    Img.displayName = "IconImg"
-    return Img
-  }, [])
-
   const items: (DockItem | "separator")[] = [
-    { id: "about", label: "About Me", windowId: "about", onClick: openAboutWindow, icon: <IconImg src="/icons/persona.png" alt="About" /> },
-    { id: "projects", label: "Projects", windowId: "projects", onClick: openProjectsWindow, icon: <IconImg src="/icons/code.png" alt="Projects" /> },
-    { id: "resume", label: "Resume", windowId: "resume", onClick: openResumeWindow, icon: <IconImg src="/icons/documents.png" alt="Resume" /> },
-    { id: "certs", label: "Certifications", windowId: "certifications", onClick: openCertificationsWindow, icon: <IconImg src="/icons/certificate.png" alt="Certifications" /> },
-    { id: "contact", label: "Contact", windowId: "contact", onClick: openContactWindow, icon: <IconImg src="/icons/mail.png" alt="Contact" /> },
-    { id: "photos", label: "Photos", windowId: "gallery", onClick: openGalleryWindow, icon: <IconImg src="/icons/photos.png" alt="Photos" /> },
-    "separator",
-    { id: "linkedin", label: "LinkedIn", onClick: openLinkedInProfile, icon: (
-      <div className="w-full h-full bg-gradient-to-br from-[#0077b5] to-[#005582] flex items-center justify-center" style={{ borderRadius: "22.5%" }}>
-        <Linkedin className="w-7 h-7 text-white" />
-      </div>
-    )},
-    { id: "github", label: "GitHub", onClick: openGitHubProfile, icon: <IconImg src="/icons/github.png" alt="GitHub" /> },
-    { id: "leetcode", label: "LeetCode", onClick: openLeetCodeProfile, icon: <IconImg src="/icons/leetcode.png" alt="LeetCode" /> },
-    "separator",
-    { id: "terminal", label: "Terminal", windowId: "terminal", onClick: openTerminalWindow, icon: <IconImg src="/icons/terminal.png" alt="Terminal" /> },
-    { id: "settings", label: "System Preferences", windowId: "wallpaper-settings", onClick: openWallpaperSettingsWindow, icon: <IconImg src="/icons/settings.png" alt="Settings" /> },
+    ...DOCK_APPS.map((id) => ({ id, label: APPS[id].title, onClick: () => onOpen(id), icon: <AppIcon id={id} /> })),
     "separator",
     { id: "trash", label: "Trash", onClick: () => {}, icon: <TrashIcon /> },
   ]
@@ -183,7 +145,7 @@ export default function Dock({
           }
 
           const idx = iconIndex++
-          const isRunning = item.windowId && windows.some((w) => w.id === item.windowId)
+          const isRunning = windows.some((w) => w.id === item.id)
           const showTooltip = hoveredId === item.id
 
           return (
@@ -192,11 +154,7 @@ export default function Dock({
               ref={(el) => { iconRefs.current[idx] = el }}
               onClick={(e) => {
                 animateBounce(e)
-                if (item.windowId) {
-                  onDockWindowClick(item.windowId, item.onClick)
-                } else {
-                  item.onClick()
-                }
+                item.onClick()
               }}
               onMouseEnter={() => setHoveredId(item.id)}
               onFocus={() => setHoveredId(item.id)}

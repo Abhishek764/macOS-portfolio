@@ -1,44 +1,52 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
+import type React from "react"
+import { Award, FileText, Gamepad2, Image as ImageIcon, Mail, Music, User } from "lucide-react"
 import MenuBar from "@/components/menu-bar"
-import Terminal from "@/components/terminal"
 import PhotoGallery from "@/components/photo-gallery"
 import Certifications from "@/components/certifications"
-import SystemPreferences from "@/components/system-preferences"
-import { User, Code2, FileText, Sparkles, Phone, Mail, Linkedin, Github } from "lucide-react"
 
 import WindowManager from "@/components/desktop/window-manager"
 import FolderIcon from "@/components/desktop/folder-icon"
 import Dock from "@/components/desktop/dock"
 import WidgetsContainer from "@/components/desktop/widgets-container"
 import ContextMenu from "@/components/desktop/context-menu"
-import WelcomeWindow from "@/components/portfolio/welcome-window"
 import AboutContent from "@/components/portfolio/about-content"
-import ProjectsContent from "@/components/portfolio/projects-content"
+import ResumeContent from "@/components/portfolio/resume-content"
+import ContactContent from "@/components/portfolio/contact-content"
+import AppIcon from "@/components/apps/app-icons"
+import { APPS } from "@/components/apps/registry"
 
 import { useWindows } from "@/hooks/use-windows"
 import { useWidgets } from "@/hooks/use-widgets"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useWallpaper } from "@/hooks/use-wallpaper"
+import { DOCK_APPS, OPEN_APP_EVENT, SET_WALLPAPER_EVENT, openApp, type AppId, type DocumentId, type OpenAppDetail, type Wallpaper } from "@/lib/os"
+
+interface WindowSpec {
+  title: string
+  icon: React.ReactNode
+  content: React.ReactNode
+  size: { width: number; height: number }
+  unified: boolean
+}
+
+const DESKTOP_FOLDERS = [
+  { id: "games", label: "Games", glyph: Gamepad2 },
+  { id: "music", label: "Music", glyph: Music },
+] as const
+
+const isDockApp = (id: AppId): id is (typeof DOCK_APPS)[number] => (DOCK_APPS as readonly string[]).includes(id)
 
 export default function Desktop() {
   const { showNotification } = useNotifications()
-  const { wallpaper, wallpaperTitle, handleSetWallpaper, resetWallpaper } = useWallpaper(showNotification)
-  const { windows, openWindow, closeWindow, minimizeWindow, restoreWindow, setActiveWindow, updateWindowPosition, updateWindowSize } = useWindows()
+  const { wallpaper, handleSetWallpaper, resetWallpaper } = useWallpaper(showNotification)
+  const { windows, openWindow, closeWindow, minimizeWindow, setActiveWindow, updateWindowPosition, updateWindowSize } = useWindows()
   const { widgets, areWidgetsVisible, updateWidgetPosition, toggleWidgetVisibility, toggleAllWidgets } = useWidgets()
 
   const desktopRef = useRef<HTMLDivElement>(null)
-  const isMountedRef = useRef(true)
-  const openGalleryWindowRef = useRef<(() => void) | undefined>(undefined)
-  const resetWallpaperRef = useRef<(() => void) | undefined>(undefined)
-  const openTerminalWindowRef = useRef<(() => void) | undefined>(undefined)
-  const openContactWindowRef = useRef<(() => void) | undefined>(undefined)
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
-
-  useEffect(() => {
-    return () => { isMountedRef.current = false }
-  }, [])
 
   // Deselect desktop icons when clicking anywhere that isn't one
   useEffect(() => {
@@ -50,348 +58,56 @@ export default function Desktop() {
     return () => document.removeEventListener("mousedown", handleMouseDown)
   }, [])
 
-  // Dock behaviour: restore/focus a running app instead of spawning a duplicate
-  const handleDockWindowClick = useCallback((windowId: string, openFn: () => void) => {
-    const existing = windows.find((w) => w.id === windowId)
-    if (existing) {
-      restoreWindow(windowId) // un-minimizes and brings to front
-    } else {
-      openFn()
+  const documentWindow = useCallback((id: DocumentId): WindowSpec => {
+    const small = (Glyph: typeof User) => <Glyph size={15} />
+    switch (id) {
+      case "about":
+        return { title: "About Me", icon: small(User), content: <AboutContent onContact={() => openApp("contact")} />, size: { width: 800, height: 520 }, unified: false }
+      case "resume":
+        return { title: "Resume", icon: small(FileText), content: <ResumeContent onNotify={showNotification} />, size: { width: 800, height: 600 }, unified: false }
+      case "contact":
+        return { title: "Contact", icon: small(Mail), content: <ContactContent />, size: { width: 560, height: 520 }, unified: false }
+      case "photos":
+        return { title: "Photos", icon: small(ImageIcon), content: <PhotoGallery onSetWallpaper={handleSetWallpaper} />, size: { width: 900, height: 600 }, unified: false }
+      case "certifications":
+        return { title: "Certifications", icon: small(Award), content: <Certifications />, size: { width: 900, height: 600 }, unified: false }
     }
-  }, [windows, restoreWindow])
+  }, [showNotification, handleSetWallpaper])
 
-  const openTerminalWindow = useCallback(() => {
-    openWindow(
-      "terminal",
-      "Terminal",
-      <img src="/icons/terminal.png" alt="Terminal" className="w-4 h-4" />,
-      <Terminal />,
-      { x: 340, y: 90 },
-    )
-  }, [openWindow])
-
-  const openAboutWindow = useCallback(() => {
-    openWindow(
-      "about",
-      "About Me",
-      <User size={16} />,
-      <AboutContent onContact={() => openContactWindowRef.current?.()} />,
-    )
-  }, [openWindow])
-
-  const openProjectsWindow = useCallback(() => {
-    openWindow(
-      "projects",
-      "Projects",
-      <img src="/icons/code.png" alt="Projects" className="w-4 h-4" />,
-      <ProjectsContent />,
-    )
-  }, [openWindow])
-
-  const openResumeWindow = useCallback(() => {
-    const ResumeContent = () => {
-      const [activeTab, setActiveTab] = useState<"fullstack" | "devops">("fullstack")
-      return (
-        <div className="p-6 overflow-auto h-full bg-white dark:bg-[#1e1e1e] font-sans text-sm text-gray-800 dark:text-gray-200">
-          <div className="flex justify-between items-start mb-4 border-b pb-3 border-gray-200 dark:border-gray-700">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Abhishek Kumar</h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                <a href="mailto:work.abhishek91@gmail.com" className="text-blue-500 hover:underline">work.abhishek91@gmail.com</a>
-                {" • "}
-                <a href="tel:+917645990776" className="text-blue-500 hover:underline">+91-7645990776</a>
-              </p>
-            </div>
-            <div className="text-right space-y-1">
-              <a href="https://www.linkedin.com/in/abhiyad-dev/" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline block text-sm">LinkedIn</a>
-              <a href="https://github.com/Abhishek764" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline block text-sm">GitHub</a>
-            </div>
-          </div>
-
-          {/* Resume Tab Selector */}
-          <div className="flex gap-1 mb-5 p-0.5 bg-gray-100 dark:bg-gray-800 rounded-lg w-fit">
-            <button
-              onClick={() => setActiveTab("fullstack")}
-              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${activeTab === "fullstack"
-                ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-                : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                }`}
-            >
-              Full-Stack Resume
-            </button>
-            <button
-              onClick={() => setActiveTab("devops")}
-              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${activeTab === "devops"
-                ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-                : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                }`}
-            >
-              DevOps Resume
-            </button>
-          </div>
-
-          {activeTab === "fullstack" ? (
-            <>
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Skills</h2>
-                <p className="text-sm leading-relaxed">
-                  <strong>Languages:</strong> C++, JavaScript, Python, Java, Bash<br />
-                  <strong>Frameworks:</strong> Next.js, React, Node.js, FastAPI, ExpressJS, Tailwind, LangChain<br />
-                  <strong>Cloud:</strong> AWS (EKS, EC2, S3, Lambda, IAM, KMS, VPC)<br />
-                  <strong>DevOps:</strong> Docker, Kubernetes, Helm, ArgoCD, Jenkins, GitHub Actions, Terraform<br />
-                  <strong>Other:</strong> Git, MongoDB, PostgreSQL, HuggingFace, Pinecone, OpenAI
-                </p>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Projects</h2>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li><strong>AI Music Generation SaaS</strong> – Next.js 15 platform orchestrating 3 generative AI models on a Modal serverless GPU pipeline; 40% lower wait time under peak load.</li>
-                  <li><strong>AskMedi (RAG Medical Agent)</strong> – LangChain + OpenAI + Pinecone agent for source-grounded medicine recommendations; 35% higher accuracy than keyword baseline.</li>
-                  <li><strong>Blogging Website</strong> – Full-stack blog with JWT auth, rich text editor, comments/likes; validated across 50 test users with Jest integration tests.</li>
-                </ul>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Open Source</h2>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li><strong>Open Library (Internet Archive)</strong> – 2 merged PRs: fixed a cross-thread race condition in FastAPI partials and modernized core library modules.</li>
-                </ul>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Certifications</h2>
-                <ul className="list-disc pl-5 text-sm space-y-0.5">
-                  <li>Cloud Computing (NPTEL, Sept–Nov 2024)</li>
-                  <li>Full Stack MERN (CipherSchools, June–July 2024)</li>
-                  <li>DSA Course by Abdul Bari (Udemy, Feb–May 2024)</li>
-                </ul>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Education</h2>
-                <p className="text-sm"><strong>Lovely Professional University</strong> – B.Tech CSE (2020–2025), CGPA: 7.1</p>
-                <p className="text-sm mt-1"><strong>R.K. Dwarika College</strong>, Patna – Intermediate, 69%</p>
-                <p className="text-sm mt-0.5"><strong>Park Mount High School</strong>, Patna – Matriculation, 81%</p>
-              </section>
-
-              <button
-                onClick={() => {
-                  const link = document.createElement("a")
-                  link.href = "/resume/ABHISHEK_13_AUG_2026.pdf"
-                  link.download = "Abhishek-Kumar-FullStack-Resume.pdf"
-                  document.body.appendChild(link)
-                  link.click()
-                  document.body.removeChild(link)
-                  showNotification("Full-Stack resume download started")
-                }}
-                className="mt-2 inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-xs font-medium transition-colors"
-              >
-                ↓ Download Full-Stack Resume (PDF)
-              </button>
-            </>
-          ) : (
-            <>
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">DevOps Skills</h2>
-                <p className="text-sm leading-relaxed">
-                  <strong>CI/CD:</strong> Jenkins, GitHub Actions, GitOps (ArgoCD)<br />
-                  <strong>Containerization:</strong> Docker, Kubernetes (EKS), Helm<br />
-                  <strong>IaC:</strong> Terraform, eksctl, CloudFormation<br />
-                  <strong>Cloud:</strong> AWS (EKS, EC2, S3, Lambda, ECR, IAM, KMS, VPC, CloudWatch)<br />
-                  <strong>Security:</strong> SonarQube, Trivy, IAM least-privilege, KMS encryption<br />
-                  <strong>Monitoring:</strong> Prometheus, Grafana<br />
-                  <strong>Scripting:</strong> Bash, Python
-                </p>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">DevOps Projects</h2>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li><strong>Retail Microservices Platform</strong> – Production-pattern AWS EKS platform built with Terraform (VPC across 3 AZs, EKS Auto Mode, KMS) and GitOps bootstrap via ArgoCD; one terraform apply stands up a self-syncing deployment of 5 microservices behind NGINX ingress.</li>
-                  <li><strong>Starbucks DevSecOps Pipeline</strong> – Jenkins pipeline gating deploys on SonarQube static analysis and Trivy vulnerability scans before promotion to AWS EKS, with Prometheus/Grafana observability and automated security email reports.</li>
-                  <li><strong>AI Music Generation SaaS (Infra)</strong> – AWS deployment of a 3-model generative pipeline using Modal serverless GPUs, Inngest async job queues, and credit-based billing.</li>
-                </ul>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Certifications</h2>
-                <ul className="list-disc pl-5 text-sm space-y-0.5">
-                  <li>Cloud Computing (NPTEL, Sept–Nov 2024)</li>
-                  <li>Full Stack MERN (CipherSchools, June–July 2024)</li>
-                  <li>DSA Course by Abdul Bari (Udemy, Feb–May 2024)</li>
-                </ul>
-              </section>
-
-              <section className="mb-4">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">Education</h2>
-                <p className="text-sm"><strong>Lovely Professional University</strong> – B.Tech CSE (2020–2025), CGPA: 7.1</p>
-              </section>
-
-              <button
-                onClick={() => {
-                  const link = document.createElement("a")
-                  link.href = "/resume/abhishek_devops_sept_18.pdf"
-                  link.download = "Abhishek-Kumar-DevOps-Resume.pdf"
-                  document.body.appendChild(link)
-                  link.click()
-                  document.body.removeChild(link)
-                  showNotification("DevOps resume download started")
-                }}
-                className="mt-2 inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-xs font-medium transition-colors"
-              >
-                ↓ Download DevOps Resume (PDF)
-              </button>
-            </>
-          )}
-        </div>
-      )
-    }
-
-    openWindow(
-      "resume",
-      "Resume",
-      <img src="/icons/documents.png" alt="Resume" className="w-4 h-4" />,
-      <ResumeContent />,
-      { x: 100, y: 50 },
-      { width: 800, height: 600 },
-    )
-  }, [openWindow, showNotification])
-
-  const openContactWindow = useCallback(() => {
-    openWindow(
-      "contact",
-      "Contact",
-      <img src="/icons/mail.png" alt="Contact" className="w-4 h-4" />,
-      <div className="p-6 overflow-auto h-full bg-white dark:bg-[#1e1e1e] font-sans text-gray-800 dark:text-gray-200">
-        <h2 className="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100">Let&apos;s Connect</h2>
-        <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
-          Whether you&apos;re looking to collaborate on a project, have an opportunity, or just want to say hello — feel free to reach out!
-        </p>
-        <div className="space-y-4 text-sm">
-          <a href="tel:+917645990776" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-            <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center"><Phone size={17} className="text-green-600 dark:text-green-300" aria-hidden="true" /></div>
-            <div>
-              <p className="font-medium text-gray-900 dark:text-gray-100">Phone</p>
-              <p className="text-blue-500">+91-7645990776</p>
-            </div>
-          </a>
-          <a href="mailto:work.abhishek91@gmail.com" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"><Mail size={17} className="text-blue-600 dark:text-blue-300" aria-hidden="true" /></div>
-            <div>
-              <p className="font-medium text-gray-900 dark:text-gray-100">Email</p>
-              <p className="text-blue-500">work.abhishek91@gmail.com</p>
-            </div>
-          </a>
-          <a href="https://www.linkedin.com/in/abhiyad-dev/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"><Linkedin size={17} className="text-blue-600 dark:text-blue-300" aria-hidden="true" /></div>
-            <div>
-              <p className="font-medium text-gray-900 dark:text-gray-100">LinkedIn</p>
-              <p className="text-blue-500">linkedin.com/in/abhiyad-dev</p>
-            </div>
-          </a>
-          <a href="https://github.com/Abhishek764" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-            <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center"><Github size={17} className="text-gray-700 dark:text-gray-200" aria-hidden="true" /></div>
-            <div>
-              <p className="font-medium text-gray-900 dark:text-gray-100">GitHub</p>
-              <p className="text-blue-500">github.com/Abhishek764</p>
-            </div>
-          </a>
-        </div>
-      </div>,
-    )
-  }, [openWindow])
-
-  const openGalleryWindow = useCallback(() => {
-    openWindow(
-      "gallery",
-      "Photos",
-      <img src="/icons/photos.png" alt="Photos" className="w-4 h-4" />,
-      <PhotoGallery onSetWallpaper={handleSetWallpaper} />,
-      { x: 80, y: 60 },
-      { width: 900, height: 600 },
-    )
-  }, [openWindow, handleSetWallpaper])
-
-  const openCertificationsWindow = useCallback(() => {
-    openWindow(
-      "certifications",
-      "Certifications",
-      <img src="/icons/certificate.png" alt="Certifications" className="w-4 h-4" />,
-      <Certifications />,
-      { x: 150, y: 100 },
-      { width: 900, height: 600 },
-    )
-  }, [openWindow])
-
-  const openWallpaperSettingsWindow = useCallback(() => {
-    openWindow(
-      "wallpaper-settings",
-      "System Preferences",
-      <img src="/icons/settings.png" alt="System Preferences" className="w-4 h-4" />,
-      <SystemPreferences
-        wallpaper={wallpaper}
-        wallpaperTitle={wallpaperTitle}
-        onOpenGallery={openGalleryWindow}
-        onResetWallpaper={resetWallpaper}
-      />,
-      { x: 100, y: 60 },
-      { width: 720, height: 500 },
-    )
-  }, [openWindow, wallpaper, wallpaperTitle, openGalleryWindow, resetWallpaper])
-
-  const openLinkedInProfile = useCallback(() => {
-    window.open("https://www.linkedin.com/in/abhiyad-dev/", "_blank", "noopener,noreferrer")
-  }, [])
-
-  const openGitHubProfile = useCallback(() => {
-    window.open("https://github.com/Abhishek764", "_blank", "noopener,noreferrer")
-  }, [])
-
-  const openLeetCodeProfile = useCallback(() => {
-    window.open("https://leetcode.com/u/user2044wT/", "_blank", "noopener,noreferrer")
-  }, [])
-
-  // Event listeners for terminal commands
+  // Every window opens through openApp(), from the Dock, Finder, Spotlight or Terminal alike.
   useEffect(() => {
-    const handleOpenGallery = () => openGalleryWindowRef.current?.()
-    const handleResetWallpaper = () => resetWallpaperRef.current?.()
-
-    document.addEventListener("openGallery", handleOpenGallery)
-    document.addEventListener("resetWallpaper", handleResetWallpaper)
-
-    return () => {
-      document.removeEventListener("openGallery", handleOpenGallery)
-      document.removeEventListener("resetWallpaper", handleResetWallpaper)
-    }
-  }, [])
-
-  useEffect(() => { openGalleryWindowRef.current = openGalleryWindow }, [openGalleryWindow])
-  useEffect(() => { resetWallpaperRef.current = resetWallpaper }, [resetWallpaper])
-  useEffect(() => { openTerminalWindowRef.current = openTerminalWindow }, [openTerminalWindow])
-  useEffect(() => { openContactWindowRef.current = openContactWindow }, [openContactWindow])
-
-  // Open the welcome surface after boot/desktop mount
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (isMountedRef.current) {
-        openWindow(
-          "welcome",
-          "Welcome",
-          <Sparkles size={16} />,
-          <WelcomeWindow
-            onOpenProjects={openProjectsWindow}
-            onOpenResume={openResumeWindow}
-            onOpenContact={() => openContactWindowRef.current?.()}
-          />,
-          { x: 240, y: 90 },
-          { width: 720, height: 520 },
-        )
+    const handleOpen = (e: Event) => {
+      const { id, arg } = (e as CustomEvent<OpenAppDetail>).detail
+      let spec: WindowSpec
+      if (isDockApp(id)) {
+        const app = APPS[id]
+        spec = {
+          title: app.title,
+          icon: <span className="block h-4 w-4"><AppIcon id={id} /></span>,
+          content: <app.Component arg={arg} />,
+          size: app.size,
+          unified: app.unified,
+        }
+      } else {
+        spec = documentWindow(id)
       }
-    }, 500)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+      const width = Math.min(spec.size.width, window.innerWidth - 40)
+      const height = Math.min(spec.size.height, window.innerHeight - 140)
+      const position = { x: Math.max(20, (window.innerWidth - width) / 2), y: Math.max(16, (window.innerHeight - 26 - height) / 2 - 30) }
+      openWindow(id, spec.title, spec.icon, spec.content, position, { width, height }, spec.unified)
+    }
+    const handleWallpaper = (e: Event) => {
+      const w = (e as CustomEvent<Wallpaper>).detail
+      handleSetWallpaper(w.src)
+      try { localStorage.setItem("wallpaperTitle", w.title) } catch {}
+    }
+    window.addEventListener(OPEN_APP_EVENT, handleOpen)
+    window.addEventListener(SET_WALLPAPER_EVENT, handleWallpaper)
+    return () => {
+      window.removeEventListener(OPEN_APP_EVENT, handleOpen)
+      window.removeEventListener(SET_WALLPAPER_EVENT, handleWallpaper)
+    }
+  }, [openWindow, documentWindow, handleSetWallpaper])
 
   return (
     <div
@@ -419,17 +135,14 @@ export default function Desktop() {
       <div className="absolute inset-x-0 top-[26px] bottom-0 overflow-hidden">
         {/* Desktop icons */}
         <div className="absolute top-4 right-3 z-[5] flex flex-col items-center gap-4 select-none pointer-events-none">
-          {[
-            { id: "about", label: "About Me", glyph: User, open: openAboutWindow },
-            { id: "projects", label: "Projects", glyph: Code2, open: openProjectsWindow },
-            { id: "resume", label: "Resume", glyph: FileText, open: openResumeWindow },
-          ].map((icon) => (
+          {DESKTOP_FOLDERS.map((icon) => (
             <button
               key={icon.id}
               data-desktop-icon
               className="pointer-events-auto flex flex-col items-center gap-1 p-1 w-[84px]"
               onClick={() => setSelectedIcon(icon.id)}
-              onDoubleClick={icon.open}
+              onDoubleClick={() => openApp(icon.id)}
+              onKeyDown={(e) => { if (e.key === "Enter") openApp(icon.id) }}
             >
               <span className={`rounded-md p-1 ${selectedIcon === icon.id ? "bg-black/20" : ""}`}>
                 <FolderIcon glyph={icon.glyph} />
@@ -452,9 +165,9 @@ export default function Desktop() {
 
         {/* Desktop context menu */}
         <ContextMenu
-          openTerminalWindow={openTerminalWindow}
+          openTerminalWindow={() => openApp("terminal")}
           toggleAllWidgets={toggleAllWidgets}
-          openWallpaperSettingsWindow={openWallpaperSettingsWindow}
+          openWallpaperSettingsWindow={() => openApp("settings")}
           resetWallpaper={resetWallpaper}
           areWidgetsVisible={areWidgetsVisible}
           wallpaper={wallpaper}
@@ -472,21 +185,7 @@ export default function Desktop() {
       </div>
 
       {/* macOS style dock */}
-      <Dock
-        windows={windows}
-        openAboutWindow={openAboutWindow}
-        openProjectsWindow={openProjectsWindow}
-        openResumeWindow={openResumeWindow}
-        openContactWindow={openContactWindow}
-        openGalleryWindow={openGalleryWindow}
-        openCertificationsWindow={openCertificationsWindow}
-        openTerminalWindow={openTerminalWindow}
-        openWallpaperSettingsWindow={openWallpaperSettingsWindow}
-        openLinkedInProfile={openLinkedInProfile}
-        openGitHubProfile={openGitHubProfile}
-        openLeetCodeProfile={openLeetCodeProfile}
-        onDockWindowClick={handleDockWindowClick}
-      />
+      <Dock windows={windows} onOpen={openApp} />
     </div>
   )
 }
