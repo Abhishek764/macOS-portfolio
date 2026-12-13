@@ -26,11 +26,11 @@ export default async function ProjectTile({ project }: { project: Project }) {
   const link = "rounded p-0.5 text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 transition-[border-color,transform] duration-300 ease-spring hover:-translate-y-0.5 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 transition-[border-color,transform] duration-300 ease-spring hover:-translate-y-0.5 hover:border-neutral-400 active:translate-y-0 dark:border-neutral-800 dark:hover:border-neutral-600">
       <div className="relative h-[140px] overflow-hidden" aria-hidden="true">
         <div
           className="absolute inset-0 transition-transform duration-700 ease-spring group-hover:scale-[1.05]"
-          style={{ background: `radial-gradient(120% 90% at 85% 10%, ${from}, transparent 60%), linear-gradient(160deg, ${to}, #0a0a0a)` }}
+          style={{ background: `radial-gradient(120% 90% at 85% 10%, ${from}, transparent 60%), linear-gradient(160deg, ${to}, var(--tile-floor))` }}
         >
           <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:22px_22px]" />
           <p className="absolute bottom-3 left-4 right-4 text-[26px] font-semibold leading-[1.05] tracking-tight text-white/90">

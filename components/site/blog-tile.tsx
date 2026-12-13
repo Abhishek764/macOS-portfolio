@@ -6,14 +6,14 @@ export default function BlogTile({ post }: { post: PostMeta }) {
   return (
     <Link
       href={`/blogs/${post.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 transition-[border-color,transform] duration-300 ease-spring hover:-translate-y-0.5 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
+      className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 transition-[border-color,transform] duration-300 ease-spring hover:-translate-y-0.5 hover:border-neutral-400 active:translate-y-0 dark:border-neutral-800 dark:hover:border-neutral-600"
     >
       <div className="relative h-[140px] overflow-hidden bg-neutral-900" aria-hidden="true">
         {post.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.cover} alt="" className="h-full w-full object-cover transition-transform duration-700 ease-spring group-hover:scale-[1.05]" />
+          <img src={post.cover} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-end bg-[radial-gradient(120%_90%_at_85%_10%,#3f3f46,transparent_60%),linear-gradient(160deg,#18181b,#0a0a0a)] p-4 transition-transform duration-700 ease-spring group-hover:scale-[1.05]">
+          <div className="tile-fallback flex h-full items-end p-4">
             <span className="font-mono text-[12px] text-neutral-400">/blogs/{post.slug}</span>
           </div>
         )}

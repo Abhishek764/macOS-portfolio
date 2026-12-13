@@ -19,8 +19,8 @@ export default function DevCorner() {
       <span
         className="block w-20 h-20 origin-top-right transition-transform duration-500 ease-spring group-hover:scale-[1.35]"
         style={{
-          background: "linear-gradient(225deg, #6b6b6b 0%, #3d3d3d 42%, #2b2b2b 50%, transparent 50%)",
-          filter: "drop-shadow(-4px 4px 6px rgba(0,0,0,0.45))",
+          background: "linear-gradient(225deg, var(--fold-light) 0%, var(--fold-mid) 42%, var(--fold-dark) 50%, transparent 50%)",
+          filter: "drop-shadow(-4px 4px 6px var(--fold-shadow))",
         }}
       />
     </Link>

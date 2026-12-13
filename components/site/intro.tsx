@@ -8,7 +8,7 @@ function Chip({ href, icon, children }: { href: string; icon: React.ReactNode; c
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1 align-middle text-[12px] font-semibold text-neutral-900 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-neutral-100 dark:border-neutral-700 dark:text-white dark:hover:bg-neutral-900"
+      className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1 align-middle text-[12px] font-semibold text-neutral-900 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-neutral-100 active:translate-y-0 dark:border-neutral-700 dark:text-white dark:hover:bg-neutral-900"
     >
       {icon}
       {children}
@@ -32,7 +32,7 @@ export default function Intro() {
         <span>have a role or project in mind?</span>
         <span className={strong}>let&apos;s talk</span>
         <Chip href={profile.socials.linkedin} icon={<Linkedin size={13} />}>LinkedIn</Chip>
-        <span className="text-[11px] uppercase text-neutral-400 dark:text-neutral-600">or</span>
+        <span className="text-[13px] text-neutral-400 dark:text-neutral-500">or</span>
         <Chip href={`mailto:${profile.email}`} icon={<Mail size={13} />}>Email me</Chip>
       </p>
     </div>

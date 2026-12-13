@@ -12,6 +12,7 @@ interface WindowData {
   minimized: boolean
   position: { x: number; y: number }
   size: { width: number; height: number }
+  unified?: boolean
 }
 
 interface WindowManagerProps {
@@ -37,6 +38,7 @@ export default function WindowManager({ windows, onClose, onMinimize, onFocus, o
           isActive={window.isActive}
           position={window.position}
           size={window.size}
+          unified={window.unified}
           onClose={() => onClose(window.id)}
           onMinimize={() => onMinimize(window.id)}
           onFocus={() => onFocus(window.id)}

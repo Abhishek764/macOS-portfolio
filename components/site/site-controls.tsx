@@ -55,7 +55,7 @@ export default function SiteControls() {
     store.set("theme", next ? "dark" : "light")
   }
 
-  const button = "relative flex h-7 w-7 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white"
+  const button = "relative flex h-7 w-7 items-center justify-center rounded-full text-neutral-500 transition-[background-color,color,transform] active:scale-90 disabled:pointer-events-none disabled:opacity-35 hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white"
 
   return (
     <div className="flex items-center gap-0.5 rounded-full bg-neutral-100 p-1 dark:bg-neutral-800/80">
@@ -63,8 +63,8 @@ export default function SiteControls() {
         {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
       </button>
       <button className={button} onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}>
-        <Sun size={14} className={`absolute transition-all duration-500 ${isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"}`} />
-        <Moon size={14} className={`absolute transition-all duration-500 ${isDark ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
+        <Sun size={14} className={`absolute transition-[transform,opacity] duration-500 ${isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"}`} />
+        <Moon size={14} className={`absolute transition-[transform,opacity] duration-500 ${isDark ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
       </button>
     </div>
   )

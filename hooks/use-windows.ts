@@ -12,6 +12,7 @@ interface WindowData {
   minimized: boolean
   position: { x: number; y: number }
   size: { width: number; height: number }
+  unified?: boolean
 }
 
 export function useWindows() {
@@ -28,6 +29,7 @@ export function useWindows() {
       content: React.ReactNode,
       position = { x: 50, y: 50 },
       size = { width: 800, height: 500 },
+      unified = false,
     ) => {
       setWindows((prev) => {
         const existingWindowIndex = prev.findIndex((w) => w.id === id)
@@ -35,9 +37,8 @@ export function useWindows() {
         if (existingWindowIndex >= 0) {
           // If window exists, restore it (un-minimize) and make it active
           const newWindows = [...prev]
-          const [activeWindow] = newWindows.splice(existingWindowIndex, 1)
-          activeWindow.isActive = true
-          activeWindow.minimized = false
+          const [existing] = newWindows.splice(existingWindowIndex, 1)
+          const activeWindow = { ...existing, title, content, isActive: true, minimized: false }
 
           // Make all other windows inactive
           const updatedWindows = newWindows.map((w) => ({ ...w, isActive: false }))
@@ -48,7 +49,7 @@ export function useWindows() {
           // Otherwise create a new window
           return [
             ...prev.map((w) => ({ ...w, isActive: false })),
-            { id, title, icon, content, isActive: true, minimized: false, position, size },
+            { id, title, icon, content, isActive: true, minimized: false, position, size, unified },
           ]
         }
       })

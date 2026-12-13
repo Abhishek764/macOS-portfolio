@@ -1,324 +1,82 @@
+/* Hallmark · genre: editorial · theme: custom, kept from the existing site (Geist, neutral paper and ink) · job: hire, the contact section closes the page · nav: floating pill · footer: one line */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R4 V3 · weakest: P, the home page states facts rather than an argument; kept the owner's own words instead of inventing one */
+/* Hallmark · dismissed 74 · checked every site component: the Tailwind neutral ramp is this site's one grey palette, used the same way on every page */
+/* Hallmark · scope: content site (/, /projects, /blogs); the /os route has its own stylesheet, app/os/os.css */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-rgb: 255, 255, 255;
+  --foreground-rgb: 12, 12, 14;
+  --background-rgb: 250, 250, 249;
   --accent-color: 0, 122, 255;
   --glass-fill: rgba(255, 255, 255, 0.68);
   --glass-border: rgba(0, 0, 0, 0.1);
   --glass-separator: rgba(0, 0, 0, 0.08);
+  --scroll-thumb: rgba(0, 0, 0, 0.15);
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.3);
+  --quote: rgb(115 115 115);
+  --code-bg: rgba(127, 127, 127, 0.15);
+  --pre-bg: #0f0f10;
+  --pre-ink: #e5e5e5;
+  --fold-light: #6b6b6b;
+  --fold-mid: #3d3d3d;
+  --fold-dark: #2b2b2b;
+  --fold-shadow: rgba(0, 0, 0, 0.45);
+  --tile-floor: #0a0a0a;
+  --tile-glow: #3f3f46;
+  --tile-base: #18181b;
+  --foreground-dark-rgb: 250, 250, 249;
+  --background-dark-rgb: 17, 24, 39;
+  --glass-fill-dark: rgba(36, 36, 38, 0.76);
+  --glass-border-dark: rgba(255, 255, 255, 0.12);
+  --glass-separator-dark: rgba(255, 255, 255, 0.1);
+  --scroll-thumb-dark: rgba(255, 255, 255, 0.15);
+  --scroll-thumb-hover-dark: rgba(255, 255, 255, 0.3);
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-.dark {
-  --foreground-rgb: 255, 255, 255;
-  --background-rgb: 17, 24, 39;
-  --glass-fill: rgba(36, 36, 38, 0.76);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-separator: rgba(255, 255, 255, 0.1);
+:root.dark {
+  --foreground-rgb: var(--foreground-dark-rgb);
+  --background-rgb: var(--background-dark-rgb);
+  --glass-fill: var(--glass-fill-dark);
+  --glass-border: var(--glass-border-dark);
+  --glass-separator: var(--glass-separator-dark);
+  --scroll-thumb: var(--scroll-thumb-dark);
+  --scroll-thumb-hover: var(--scroll-thumb-hover-dark);
 }
+
+html, body { overflow-x: clip; }
 
 body {
   color: rgb(var(--foreground-rgb));
   background: rgb(var(--background-rgb));
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-system);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ═══════════════════════════════════════════
-   SCROLLBARS – macOS style
-   ═══════════════════════════════════════════ */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.15);
+  background: var(--scroll-thumb);
   border-radius: 10px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.15);
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.3); background-clip: content-box; }
-.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); background-clip: content-box; }
-/* Firefox */
-* { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.15) transparent; }
-.dark * { scrollbar-color: rgba(255,255,255,0.15) transparent; }
-
-/* ═══════════════════════════════════════════
-   BOOT SCREEN
-   ═══════════════════════════════════════════ */
-@keyframes bootLogoFade {
-  0% { opacity: 0; transform: scale(0.85); }
-  40% { opacity: 1; transform: scale(1); }
-  100% { opacity: 1; transform: scale(1); }
-}
-.boot-logo {
-  animation: bootLogoFade 1s ease-out;
-}
-
-@keyframes bootProgressFill {
-  0% { width: 0%; }
-  20% { width: 15%; }
-  50% { width: 45%; }
-  75% { width: 70%; }
-  90% { width: 85%; }
-  100% { width: 100%; }
-}
-.boot-progress {
-  animation: bootProgressFill 1.8s ease-in-out forwards;
-}
-
-/* ═══════════════════════════════════════════
-   WINDOW ANIMATIONS
-   ═══════════════════════════════════════════ */
-@keyframes windowOpen {
-  0% {
-    opacity: 0;
-    transform: scale(0.9) translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes windowClose {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-}
-
-/* Genie-style minimize — window sucks down toward the dock */
-@keyframes windowMinimize {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.25) translateY(70vh);
-  }
-}
-
-.window-opening {
-  animation: windowOpen 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.window-closing {
-  animation: windowClose 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
-  pointer-events: none;
-}
-
-.window-minimizing {
-  animation: windowMinimize 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
-  pointer-events: none;
-}
-
-/* Desktop icon labels — white text with shadow, like Finder on a photo wallpaper */
-.desktop-icon-label {
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 1px rgba(0, 0, 0, 0.5);
-}
-
-/* Window shadow transitions */
-.macos-window-shadow {
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.12),
-    0 22px 70px 4px rgba(0, 0, 0, 0.35),
-    0 0 30px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.3s ease;
-}
-.dark .macos-window-shadow {
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.08),
-    0 22px 70px 4px rgba(0, 0, 0, 0.6),
-    0 0 30px rgba(0, 0, 0, 0.2);
-}
-.macos-window-shadow-inactive {
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.08),
-    0 6px 20px rgba(0, 0, 0, 0.15);
-  transition: box-shadow 0.3s ease;
-}
-.dark .macos-window-shadow-inactive {
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.05),
-    0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-/* ═══════════════════════════════════════════
-   DOCK
-   ═══════════════════════════════════════════ */
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-20px); }
-  50% { transform: translateY(-10px); }
-  70% { transform: translateY(-15px); }
-  85% { transform: translateY(-5px); }
-}
-.dock-bounce {
-  animation: bounce 0.6s cubic-bezier(0.28, 0.84, 0.42, 1);
-}
-
-.dock-glass {
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.18),
-    0 10px 50px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-/* Dock icon — CSS transition drives the smooth magnification */
-.dock-icon {
-  will-change: width, height;
-  transform-origin: bottom center;
-}
-
-/* ═══════════════════════════════════════════
-   CONTEXT MENU
-   ═══════════════════════════════════════════ */
-@keyframes contextMenuIn {
-  0% { opacity: 0; transform: scale(0.95) translateY(-4px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-.context-menu-enter {
-  animation: contextMenuIn 0.12s ease-out forwards;
-}
-
-/* ═══════════════════════════════════════════
-   DROPDOWN MENUS
-   ═══════════════════════════════════════════ */
-@keyframes dropdownIn {
-  0% { opacity: 0; transform: translateY(-2px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-.dropdown-enter {
-  animation: dropdownIn 0.1s ease-out forwards;
-}
-
-/* ═══════════════════════════════════════════
-   GENERAL ANIMATIONS
-   ═══════════════════════════════════════════ */
-.animate-fade-in {
-  animation: fadeIn 0.4s ease-out;
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Terminal cursor */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.cursor-blink::after {
-  content: "|";
-  animation: blink 1s infinite;
-}
-
-/* ═══════════════════════════════════════════
-   MICRO-INTERACTIONS
-   ═══════════════════════════════════════════ */
-
-/* Button press feedback */
-.btn-press { transition: transform 0.08s ease; }
-.btn-press:active { transform: scale(0.97); }
-
-/* Smooth progress bar transitions (for widgets) */
-.progress-smooth {
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* macOS toggle switch */
-.macos-toggle {
-  width: 34px;
-  height: 20px;
-  border-radius: 10px;
-  padding: 2px;
-  transition: background-color 0.2s ease;
-  cursor: pointer;
-}
-.macos-toggle .toggle-knob {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-  transition: transform 0.2s ease;
-}
-.macos-toggle.active { background-color: rgb(var(--accent-color)); }
-.macos-toggle.active .toggle-knob { transform: translateX(14px); }
-.macos-toggle:not(.active) { background-color: rgba(0,0,0,0.15); }
-.dark .macos-toggle:not(.active) { background-color: rgba(255,255,255,0.2); }
-
-/* macOS segmented control */
-.segmented-control {
-  display: inline-flex;
-  background: rgba(0,0,0,0.06);
-  border-radius: 7px;
-  padding: 2px;
-}
-.dark .segmented-control {
-  background: rgba(255,255,255,0.1);
-}
-.segmented-control button {
-  padding: 4px 14px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.15s ease;
-  color: rgba(0,0,0,0.6);
-}
-.dark .segmented-control button {
-  color: rgba(255,255,255,0.6);
-}
-.segmented-control button.active {
-  background: white;
-  color: rgba(0,0,0,0.85);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 0 0 0.5px rgba(0,0,0,0.04);
-}
-
-/* ═══════════════════════════════════════════
-   PREMIUM PORTFOLIO SURFACES
-   ═══════════════════════════════════════════ */
-.portfolio-card {
-  contain: layout paint;
-}
-
-.portfolio-reveal {
-  opacity: 0;
-  animation: portfolioReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes portfolioReveal {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
+* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 
 button, a {
   -webkit-tap-highlight-color: transparent;
 }
 
+button:disabled { cursor: default; }
+
 :focus-visible {
   outline: 2px solid rgb(var(--accent-color));
   outline-offset: 2px;
-}
-
-@media (max-width: 640px) {
-  .macos-window-shadow,
-  .macos-window-shadow-inactive {
-    max-width: calc(100vw - 16px);
-    max-height: calc(100vh - 54px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -328,78 +86,6 @@ button, a {
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
   }
-
-  .portfolio-reveal {
-    opacity: 1;
-    transform: none;
-  }
-
-  .dock-bounce {
-    animation: none;
-  }
-}
-.dark .segmented-control button.active {
-  background: rgba(255,255,255,0.18);
-  color: white;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-
-/* Settings row styling */
-.settings-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 0.5px solid rgba(0,0,0,0.08);
-}
-.dark .settings-row {
-  border-bottom-color: rgba(255,255,255,0.08);
-}
-.settings-row:last-child {
-  border-bottom: none;
-}
-
-/* ═══════════════════════════════════════════
-   DESKTOP WIDGETS – tinted glass
-   ═══════════════════════════════════════════ */
-.widget-glass {
-  border-radius: 22px;
-  background: rgba(96, 56, 84, 0.34);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: 0 8px 24px rgba(40, 20, 60, 0.25), inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
-  color: white;
-}
-
-/* Control Center sliders – white fill on a translucent track */
-.cc-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 22px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.25);
-  overflow: hidden;
-  cursor: pointer;
-}
-.cc-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: -400px 0 0 389px rgba(255, 255, 255, 0.92), 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-.cc-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border: none;
-  border-radius: 50%;
-  background: white;
-}
-.cc-slider::-moz-range-progress {
-  height: 22px;
-  background: rgba(255, 255, 255, 0.92);
 }
 
 /* ═══════════════════════════════════════════
@@ -415,15 +101,16 @@ button, a {
 html { scroll-behavior: smooth; }
 .post-body { font-size: var(--post-size, 16px); line-height: 1.75; }
 .post-body > * + * { margin-top: 1.1em; }
-.post-body h2 { font-size: 1.6em; font-weight: 700; line-height: 1.25; margin-top: 2em; scroll-margin-top: 2rem; }
-.post-body h3 { font-size: 1.25em; font-weight: 600; margin-top: 1.6em; scroll-margin-top: 2rem; }
+.post-body h2 { text-wrap: balance; font-size: 1.6em; font-weight: 700; line-height: 1.25; margin-top: 2em; scroll-margin-top: 2rem; }
+.post-body h3 { text-wrap: balance; font-size: 1.25em; font-weight: 600; margin-top: 1.6em; scroll-margin-top: 2rem; }
 .post-body a { text-decoration: underline; text-underline-offset: 3px; }
 .post-body ul { list-style: disc; padding-left: 1.4em; }
 .post-body ol { list-style: decimal; padding-left: 1.4em; }
-.post-body blockquote { border-left: 3px solid rgb(115 115 115); padding-left: 1em; color: rgb(115 115 115); }
-.post-body code { font-size: 0.88em; padding: 0.1em 0.35em; border-radius: 4px; background: rgba(127, 127, 127, 0.15); }
-.post-body pre { overflow-x: auto; padding: 1em; border-radius: 8px; background: #0f0f10; color: #e5e5e5; font-size: 0.85em; }
+.post-body blockquote { padding-left: 1.25em; color: var(--quote); font-style: italic; }
+.post-body code { font-size: 0.88em; padding: 0.1em 0.35em; border-radius: 4px; background: var(--code-bg); }
+.post-body pre { overflow-x: auto; padding: 1em; border-radius: 8px; background: var(--pre-bg); color: var(--pre-ink); font-size: 0.85em; }
 .post-body pre code { padding: 0; background: none; }
+.tile-fallback { background: radial-gradient(120% 90% at 85% 10%, var(--tile-glow), transparent 60%), linear-gradient(160deg, var(--tile-base), var(--tile-floor)); }
 .post-body img { border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
