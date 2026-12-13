@@ -1,0 +1,330 @@
+[
+  {
+    "name": "macOS-portfolio",
+    "description": "",
+    "language": "TypeScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/macOS-portfolio",
+    "homepage": "https://mac-os-portfolio-orpin.vercel.app",
+    "topics": [],
+    "pushedAt": "2026-12-13"
+  },
+  {
+    "name": "AskMedi-Medical-Chatbot",
+    "description": "Medical RAG assistant with cited answers. FastAPI + React, hybrid search (Qdrant dense + BM25, cross-encoder rerank), citation verifier, safety guardrails (rules + NeMo), OTC medicine check, Ragas evals and a CI eval gate, Logfire/LangSmith tracing, Prometheus + Grafana. Runs free on local models or Gemini.",
+    "language": "JavaScript",
+    "stars": 1,
+    "url": "https://github.com/Abhishek764/AskMedi-Medical-Chatbot",
+    "homepage": "https://askmedi-ten.vercel.app",
+    "topics": [
+      "bm25",
+      "fastapi",
+      "gemini",
+      "guardrails",
+      "hybrid-search",
+      "llm-evaluation",
+      "medical-ai",
+      "nemo-guardrails",
+      "observability",
+      "python",
+      "qdrant",
+      "rag",
+      "ragas",
+      "react"
+    ],
+    "pushedAt": "2026-12-13"
+  },
+  {
+    "name": "devsweep",
+    "description": "DevSweep is a developer-focused command-line cleanup tool designed to help identify unnecessary development artifacts, caches, and temporary files that accumulate across projects.",
+    "language": "Python",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/devsweep",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-12-11"
+  },
+  {
+    "name": "ACE-step-music-gen",
+    "description": "Generate music from text prompts or lyrics using ACE-Step. Includes a credit system, community feed, and serverless GPU processing via Modal.",
+    "language": "Python",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/ACE-step-music-gen",
+    "homepage": "https://ai-music-generation-saas-pi.vercel.app",
+    "topics": [],
+    "pushedAt": "2026-12-10"
+  },
+  {
+    "name": "open-parakeet",
+    "description": "Free, open-source floating AI interview copilot for Windows (x64 and ARM64), written in Rust. Answers through your own Claude Code or Codex login.",
+    "language": "Rust",
+    "stars": 3,
+    "url": "https://github.com/Abhishek764/open-parakeet",
+    "homepage": "https://open-parakeet.vercel.app",
+    "topics": [
+      "ai",
+      "claude-code",
+      "codex",
+      "copilot",
+      "deepgram",
+      "desktop-app",
+      "egui",
+      "interview",
+      "interview-preparation",
+      "interview-questions",
+      "open-source",
+      "rust",
+      "windows"
+    ],
+    "pushedAt": "2026-12-10"
+  },
+  {
+    "name": "jhakhas",
+    "description": "Desi music by Gen Z vibe: pick a vibe, pick a tape, play its top 50 by YouTube views.",
+    "language": "TypeScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/jhakhas",
+    "homepage": "https://jhakhas-fm.vercel.app",
+    "topics": [
+      "bollywood",
+      "desi-music",
+      "gsap",
+      "instagram-reels",
+      "music-player",
+      "nextjs",
+      "pwa",
+      "react",
+      "tailwindcss",
+      "webgl",
+      "youtube-api"
+    ],
+    "pushedAt": "2026-12-10"
+  },
+  {
+    "name": "adblocker",
+    "description": "Free Android ad blocker: system-wide DNS filtering plus an ad-free YouTube player",
+    "language": "Kotlin",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/adblocker",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-12-07"
+  },
+  {
+    "name": "litti",
+    "description": "Lie detector for the Approve button: proves humans read what they approved before AI agents act. Risk tiering, comprehension quizzes, rubber-stamp detection, diff-bound tokens, hash-chained receipts.",
+    "language": "TypeScript",
+    "stars": 2,
+    "url": "https://github.com/Abhishek764/litti",
+    "homepage": null,
+    "topics": [
+      "ai-agents",
+      "ai-safety",
+      "approval-workflow",
+      "audit-log",
+      "fastify",
+      "hash-chain",
+      "human-in-the-loop",
+      "typescript"
+    ],
+    "pushedAt": "2026-12-05"
+  },
+  {
+    "name": "blockbox2",
+    "description": "Decentralized image vault: pin images to IPFS and decide, on-chain, who can see them. React, three.js, Solidity.",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/blockbox2",
+    "homepage": "https://blokbox.vercel.app",
+    "topics": [
+      "dapp",
+      "decentralized-storage",
+      "ethereum",
+      "gsap",
+      "hardhat",
+      "ipfs",
+      "metamask",
+      "pwa",
+      "react",
+      "react-three-fiber",
+      "solidity",
+      "threejs",
+      "web3"
+    ],
+    "pushedAt": "2026-12-02"
+  },
+  {
+    "name": "JobPilot",
+    "description": "JobPilot AI is an AI-powered job discovery and application tracking platform built to help freshers and software engineers automate and optimize their job search journey.",
+    "language": "TypeScript",
+    "stars": 2,
+    "url": "https://github.com/Abhishek764/JobPilot",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-11-25"
+  },
+  {
+    "name": "TensorTonic-Solutions",
+    "description": "My solutions to TensorTonic problems",
+    "language": "Python",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/TensorTonic-Solutions",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-11-25"
+  },
+  {
+    "name": "memory-lantern",
+    "description": "A private local-first remembrance book powered by Gemma 4 through Ollama.",
+    "language": "Python",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/memory-lantern",
+    "homepage": null,
+    "topics": [
+      "gemma",
+      "hacktoberfest",
+      "open-source-ai"
+    ],
+    "pushedAt": "2026-10-30"
+  },
+  {
+    "name": "oss-contribution-guide",
+    "description": "A beginner-friendly, step-by-step guide to open-source contributions, covering Git, GitHub, finding issues, making changes, rebasing, and creating your first pull request.",
+    "language": null,
+    "stars": 1,
+    "url": "https://github.com/Abhishek764/oss-contribution-guide",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-10-13"
+  },
+  {
+    "name": "neetcode-submissions",
+    "description": "My NeetCode.io problem submissions",
+    "language": "C++",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/neetcode-submissions",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-10-12"
+  },
+  {
+    "name": "booh",
+    "description": "A 3 AM dashboard for a new parent: \"when is the next wake-up likely, and how long do I have?",
+    "language": "Python",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/booh",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-10-06"
+  },
+  {
+    "name": "starbucks-website-deployment",
+    "description": "This repository features an end-to-end DevSecOps pipeline for a Starbucks clone on Amazon EKS. It uses Jenkins and Docker for CI/CD, with SonarQube and Trivy for security gating. Infrastructure is managed via Terraform, while the Kubernetes deployment is monitored in real-time using Prometheus and Grafana for high availability.",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/starbucks-website-deployment",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-09-18"
+  },
+  {
+    "name": "Retail-Microservices-Platform",
+    "description": "Retail Microservices Platform – DevOps & GitOps on AWS EKS is a cloud-native retail application built using microservices and deployed on Amazon EKS. The project uses Docker and Kubernetes for orchestration, Terraform for infrastructure provisioning, and GitOps with ArgoCD to automate reliable, scalable deployments.",
+    "language": "Java",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/Retail-Microservices-Platform",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-09-17"
+  },
+  {
+    "name": "spur-chat-agent",
+    "description": "Mini AI live-chat support agent (SvelteKit + Prisma + Gemini)",
+    "language": "TypeScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/spur-chat-agent",
+    "homepage": "https://spur-chat-agent-tau.vercel.app",
+    "topics": [],
+    "pushedAt": "2026-06-11"
+  },
+  {
+    "name": "Learn-quest",
+    "description": "AI-powered gamified learning platform built with a scalable microservices architecture, featuring adaptive quizzes, real-time engagement tracking, analytics dashboards, and personalized learning powered by the ABOA algorithm.",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/Learn-quest",
+    "homepage": "https://learn-quest-gateway.vercel.app",
+    "topics": [],
+    "pushedAt": "2026-05-15"
+  },
+  {
+    "name": "postagent",
+    "description": "AI-powered LinkedIn post generator for developers. Turn your daily code into posts that get you hired.",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/postagent",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-05-11"
+  },
+  {
+    "name": "snip",
+    "description": "A premium, dark-mode URL shortener built with React + Tailwind CSS. Cut the clutter. Share with precision. Track everything.",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/snip",
+    "homepage": "https://snip-jet.vercel.app",
+    "topics": [],
+    "pushedAt": "2026-05-11"
+  },
+  {
+    "name": "poach",
+    "description": "Poach is a gamified PERN-based platform that helps developers improve practical skills through interactive coding games, adaptive learning, and real-time competitions. Earn XP, level up, and master coding, debugging, system design, and DevOps in a fun and competitive environment.",
+    "language": "TypeScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/poach",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2026-05-08"
+  },
+  {
+    "name": "zora",
+    "description": "",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/zora",
+    "homepage": "https://zora-mauve.vercel.app",
+    "topics": [],
+    "pushedAt": "2026-04-04"
+  },
+  {
+    "name": "frontend-hosting-platform",
+    "description": "A modern frontend hosting platform that enables fast deployments, automatic builds from Git, preview URLs, and scalable delivery for frontend applications.",
+    "language": null,
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/frontend-hosting-platform",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2025-12-17"
+  },
+  {
+    "name": "bash-scripts",
+    "description": "Welcome to my Bash Scripts Collection repository! 🚀 This repo contains a variety of automation scripts, server management utilities, and handy one-liners to streamline everyday tasks",
+    "language": "Shell",
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/bash-scripts",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2025-03-21"
+  },
+  {
+    "name": "Hackathon",
+    "description": "Mern",
+    "language": null,
+    "stars": 0,
+    "url": "https://github.com/Abhishek764/Hackathon",
+    "homepage": null,
+    "topics": [],
+    "pushedAt": "2025-03-19"
+  }
+]
