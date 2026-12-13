@@ -36,7 +36,7 @@ export default function NavPill() {
       {box && (
         <span
           aria-hidden="true"
-          className="absolute top-1 bottom-1 rounded-full bg-white shadow-sm transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-neutral-700"
+          className="absolute top-1 bottom-1 rounded-full bg-white shadow-sm transition-[left,width] duration-300 ease-spring dark:bg-neutral-700"
           style={{ left: box.left, width: box.width }}
         />
       )}
